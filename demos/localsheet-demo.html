@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>LocalSheet Pro v1.0 — 100% Offline CSV, Bank Statement & Receipt Cleaner</title>
+<style>
+  :root {
+    --bg: #090e1a;
+    --card: #111827;
+    --card2: #1e293b;
+    --border: #2c3a4f;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #10b981;
+    --cyan: #38bdf8;
+    --amber: #f59e0b;
+    --rose: #f43f5e;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    background: linear-gradient(135deg, #0b1326 0%, #111827 65%, #064e3b 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 26px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .shield {
+    width: 40px; height: 40px; border-radius: 10px;
+    background: linear-gradient(135deg, #10b981, #38bdf8);
+    display: grid; place-items: center; font-weight: 900; color: #022c22; font-size: 18px;
+  }
+  .brand h1 { font-size: 19px; font-weight: 800; }
+  .brand p { font-size: 12px; color: var(--muted); }
+  .privacy-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 700; padding: 5px 11px; border-radius: 999px;
+    background: rgba(16, 185, 129, 0.14); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35);
+  }
+  .btn {
+    border: 1px solid var(--border); background: var(--card2); color: var(--text);
+    padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px; transition: 0.15s;
+  }
+  .btn:hover { background: #2a3950; }
+  .btn-primary { background: var(--accent); color: #022c22; border-color: var(--accent); }
+  .btn-primary:hover { background: #059669; color: #fff; }
+  .btn-cyan { background: #0284c7; color: #fff; border-color: #0284c7; }
+  .btn-amber { background: #d97706; color: #fff; border-color: #d97706; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+  .wrap { max-width: 1400px; margin: 0 auto; padding: 22px 24px 64px; }
+  .grid-2 { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; margin-bottom: 18px; }
+  @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+  .card h2 { font-size: 15px; font-weight: 700; margin-bottom: 8px; }
+  .muted { font-size: 12.5px; color: var(--muted); }
+
+  .dropzone {
+    margin-top: 10px; border: 2px dashed #475569; border-radius: 10px; padding: 22px 14px;
+    text-align: center; cursor: pointer; background: rgba(30,41,59,0.4); transition: 0.15s;
+  }
+  .dropzone.over { border-color: var(--accent); background: rgba(16,185,129,0.12); }
+
+  textarea.paste-box {
+    width: 100%; height: 96px; margin-top: 8px; padding: 10px; border-radius: 8px;
+    background: #0b1120; border: 1px solid var(--border); color: var(--text); font-family: monospace; font-size: 12px;
+  }
+
+  .kpi-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-bottom: 18px; }
+  @media (max-width: 1000px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+  .kpi .k-label { font-size: 11.5px; color: var(--muted); }
+  .kpi .k-val { font-size: 22px; font-weight: 800; margin-top: 4px; }
+  .kpi .k-sub { font-size: 11px; color: var(--muted); }
+
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    margin-bottom: 14px; background: var(--card); border: 1px solid var(--border);
+    padding: 12px 16px; border-radius: 12px;
+  }
+  .controls input, .controls select {
+    padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: #0b1120; color: var(--text); font-size: 13px;
+  }
+  .pill-check {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: #cbd5e1; cursor: pointer;
+    background: var(--card2); padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border);
+  }
+
+  .cat-summary { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .cat-chip {
+    padding: 6px 12px; border-radius: 999px; background: var(--card2); border: 1px solid var(--border);
+    font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .cat-chip:hover { border-color: var(--accent); }
+
+  .table-wrap { border: 1px solid var(--border); border-radius: 12px; overflow: auto; max-height: 500px; background: var(--card); }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 960px; }
+  thead { position: sticky; top: 0; background: #1e293b; z-index: 2; }
+  th, td { padding: 9px 12px; text-align: left; border-bottom: 1px solid #1e293b; }
+  th { font-weight: 700; color: #cbd5e1; white-space: nowrap; }
+  tbody tr:hover { background: rgba(51,65,85,0.35); }
+  tr.dup-row { background: rgba(244, 63, 94, 0.1); }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .tag-in { background: rgba(16,185,129,0.2); color: #6ee7b7; }
+  .tag-out { background: rgba(244,63,94,0.2); color: #fda4af; }
+  .tag-dup { background: rgba(245,158,11,0.22); color: #fde047; }
+  .cat-select {
+    background: #0b1120; color: #e2e8f0; border: 1px solid var(--border); border-radius: 6px;
+    padding: 3px 6px; font-size: 12px;
+  }
+  .toast {
+    position: fixed; bottom: 22px; right: 22px; background: #10b981; color: #022c22;
+    padding: 11px 16px; border-radius: 10px; font-weight: 700; font-size: 13px;
+    display: none; z-index: 99; box-shadow: 0 10px 25px rgba(0,0,0,0.45);
+  }
+</style>
+<script src="../links.js"></script>
+</head>
+<body>
+<div style="background:#065f46;color:#ecfdf5;padding:10px 18px;font-size:13px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+  <span>🔒 <strong>Interactive Browser Demo</strong> — 100% client-side, zero cloud upload. Try messy CSV cleanup &amp; duplicate catching live!</span>
+  <div>
+    <a href="../index.html" style="color:#a7f3d0;margin-right:12px;text-decoration:none;font-weight:700;">← All Tools</a>
+    <a id="demoLsBuy" href="#" target="_blank" style="background:#10b981;color:#022c22;padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:800;">Buy Full Offline File ($9)</a>
+  </div>
+</div>
+
+<header>
+  <div class="brand">
+    <div class="shield">LS</div>
+    <div>
+      <h1>LocalSheet Pro <span style="font-size:12px; color:#6ee7b7;">v1.0</span></h1>
+      <p>100% Offline Bank CSV, Stripe/PayPal/Wise &amp; Messy Receipt Cleaner → Tax-Ready Excel</p>
+    </div>
+  </div>
+  <div style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+    <span class="privacy-badge">🔒 0% Cloud Upload • Runs Locally</span>
+    <button class="btn btn-amber" onclick="loadSampleMessyData()">⚡ Load Messy Sample (35 Rows)</button>
+    <button class="btn btn-primary" onclick="exportCleanXLSX()">📥 Export Tax-Ready .XLSX</button>
+    <button class="btn btn-cyan" onclick="exportCleanCSV()">📄 Export Clean .CSV</button>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="grid-2">
+    <div class="card">
+      <h2>📂 Drop Any Bank / Stripe / PayPal / Wise CSV or TSV Files (Batch Supported)</h2>
+      <p class="muted">Automatically detects messy columns, weird date formats (<code>MM/DD/YYYY</code>, <code>DD.MM.YY</code>, ISO), currency symbols (<code>$ € £ ₩</code>), European decimal commas, and duplicate charges.</p>
+      <div id="dropzone" class="dropzone" onclick="document.getElementById('fileInput').click()">
+        <strong>Drop multiple .CSV / .TSV / .TXT files here or click to browse</strong>
+        <div class="muted" style="margin-top:4px;">Files are merged, normalized, deduplicated, and auto-categorized instantly in your browser memory.</div>
+        <input type="file" id="fileInput" accept=".csv,.tsv,.txt" multiple style="display:none" onchange="handleFiles(this.files)" />
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📋 Or Paste Raw Receipt / Invoice / Email Copy-Paste Lines</h2>
+      <p class="muted">Copy messy lines directly from a PDF statement, email receipt, or spreadsheet and click Parse. Extracts dates, merchants, and amounts automatically.</p>
+      <textarea id="pasteInput" class="paste-box" placeholder="Example:
+03/14/2026  AWS Cloud Services EMEA  -$84.20
+2026-03-15  Stripe Payout #9921      +$1,450.00
+16.03.2026  Figma Professional Plan  -15.00 USD"></textarea>
+      <div style="display:flex; justify-content:space-between; margin-top:8px;">
+        <button class="btn btn-sm btn-primary" onclick="parsePastedText()">✨ Parse Messy Text</button>
+        <button class="btn btn-sm" onclick="clearAll()">🗑 Clear Workspace</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI ROW -->
+  <div class="kpi-grid">
+    <div class="kpi">
+      <div class="k-label">Clean Transactions</div>
+      <div class="k-val" id="kCount" style="color:#38bdf8;">0</div>
+      <div class="k-sub" id="kDupInfo">0 duplicates flagged</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">Total Income (+)</div>
+      <div class="k-val" id="kIncome" style="color:#10b981;">$0.00</div>
+      <div class="k-sub">Gross inflows</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">Total Expenses (-)</div>
+      <div class="k-val" id="kExpense" style="color:#f43f5e;">$0.00</div>
+      <div class="k-sub">Deductible &amp; operating</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">Net Cashflow</div>
+      <div class="k-val" id="kNet">$0.00</div>
+      <div class="k-sub">Income minus expenses</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">Auto-Categorized</div>
+      <div class="k-val" id="kCatPct" style="color:#f59e0b;">0%</div>
+      <div class="k-sub">Tax categories assigned</div>
+    </div>
+  </div>
+
+  <!-- CONTROLS -->
+  <div class="controls">
+    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+      <input type="text" id="fSearch" placeholder="Search merchant or memo..." oninput="render()" style="width:210px;" />
+      <select id="fCat" onchange="render()">
+        <option value="">All Tax Categories</option>
+      </select>
+      <select id="fType" onchange="render()">
+        <option value="all">Income &amp; Expenses</option>
+        <option value="income">Income Only (+)</option>
+        <option value="expense">Expenses Only (-)</option>
+      </select>
+      <label class="pill-check">
+        <input type="checkbox" id="chkHideDups" checked onchange="render()" />
+        Auto-Exclude Duplicates
+      </label>
+    </div>
+    <div style="display:flex; gap:8px; align-items:center;">
+      <span class="muted">Custom Rule:</span>
+      <input type="text" id="ruleKw" placeholder="Keyword (e.g. Notion)" style="width:140px;" />
+      <select id="ruleCat">
+        <option>Software &amp; SaaS</option>
+        <option>Cloud &amp; Hosting</option>
+        <option>Marketing &amp; Ads</option>
+        <option>Travel &amp; Meals</option>
+        <option>Office &amp; Equipment</option>
+        <option>Contractors &amp; Fees</option>
+        <option>Client Revenue</option>
+        <option>Platform Fees</option>
+      </select>
+      <button class="btn btn-sm btn-primary" onclick="addCustomRule()">+ Apply Rule</button>
+    </div>
+  </div>
+
+  <!-- CATEGORY CHIPS -->
+  <div id="catSummary" class="cat-summary"></div>
+
+  <!-- DATA TABLE -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>ISO Date</th>
+          <th>Merchant / Description</th>
+          <th>Tax Category (Editable)</th>
+          <th>Amount</th>
+          <th>Type</th>
+          <th>Source</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="tbody">
+        <tr><td colspan="8" style="text-align:center; padding:38px; color:var(--muted);">Drop messy CSV files, paste text lines, or click <b>[Load Messy Sample]</b> above to see instant cleanup.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+const CATEGORIES = [
+  'Client Revenue',
+  'Software & SaaS',
+  'Cloud & Hosting',
+  'Marketing & Ads',
+  'Travel & Meals',
+  'Office & Equipment',
+  'Contractors & Fees',
+  'Platform Fees',
+  'Banking & Transfers',
+  'Uncategorized'
+];
+
+let rules = [
+  { kw: ['stripe payout', 'client', 'invoice', 'upwork', 'gumroad', 'itch.io', 'paypal payout', 'deposit', 'payment received'], cat: 'Client Revenue' },
+  { kw: ['aws', 'amazon web', 'vercel', 'cloudflare', 'digitalocean', 'hetzner', 'supabase', 'heroku', 'netlify', 'gcp', 'google cloud'], cat: 'Cloud & Hosting' },
+  { kw: ['figma', 'notion', 'github', 'openai', 'anthropic', 'claude', 'cursor', 'adobe', 'slack', 'linear', 'zoom', 'canva', 'loom', 'google workspace'], cat: 'Software & SaaS' },
+  { kw: ['meta ads', 'facebook ads', 'google ads', 'x ads', 'reddit ads', 'mailchimp', 'convertkit', 'beehiiv'], cat: 'Marketing & Ads' },
+  { kw: ['uber', 'lyft', 'airbnb', 'delta', 'united', 'starbucks', 'coffee', 'cafe', 'restaurant', 'hotel', 'flight'], cat: 'Travel & Meals' },
+  { kw: ['apple store', 'amazon.com', 'best buy', 'ikea', 'logitech', 'staples', 'monitor', 'keyboard'], cat: 'Office & Equipment' },
+  { kw: ['fiverr', 'contractor', 'freelance', 'legal', 'accountant', 'cpa', 'design'], cat: 'Contractors & Fees' },
+  { kw: ['stripe fee', 'paypal fee', 'wise fee', 'wire fee', 'fx fee', 'bank fee'], cat: 'Platform Fees' }
+];
+
+let transactions = [];
+
+window.addEventListener('DOMContentLoaded', () => {
+  const fCat = document.getElementById('fCat');
+  CATEGORIES.forEach(c => {
+    const o = document.createElement('option'); o.value = c; o.textContent = c; fCat.appendChild(o);
+  });
+  const dz = document.getElementById('dropzone');
+  ['dragenter','dragover'].forEach(e => dz.addEventListener(e, ev => { ev.preventDefault(); dz.classList.add('over'); }));
+  ['dragleave','drop'].forEach(e => dz.addEventListener(e, ev => { ev.preventDefault(); dz.classList.remove('over'); }));
+  dz.addEventListener('drop', ev => { if (ev.dataTransfer.files.length) handleFiles(ev.dataTransfer.files); });
+  loadSampleMessyData();
+  const db = document.getElementById("demoLsBuy");
+  if (db) db.href = (window.STORE_LINKS && window.STORE_LINKS.localSheetGumroad) || "../index.html";
+});
+
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 2600);
+}
+
+function classify(desc, amount) {
+  const d = (desc || '').toLowerCase();
+  for (const r of rules) {
+    if (r.kw.some(k => d.includes(k))) return r.cat;
+  }
+  return amount > 0 ? 'Client Revenue' : 'Uncategorized';
+}
+
+function parseAmount(raw) {
+  if (raw === null || raw === undefined) return NaN;
+  let s = String(raw).trim();
+  if (!s) return NaN;
+  let neg = false;
+  if (/^\(.*\)$/.test(s) || s.includes('-') || /\bDR\b/i.test(s)) neg = true;
+  s = s.replace(/[^\d.,]/g, '');
+  if (!s) return NaN;
+  // Handle European format like 1.234,56
+  if (s.includes(',') && s.includes('.')) {
+    if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+      s = s.replace(/\./g, '').replace(',', '.');
+    } else {
+      s = s.replace(/,/g, '');
+    }
+  } else if (s.includes(',')) {
+    const parts = s.split(',');
+    if (parts[parts.length - 1].length === 2) s = s.replace(',', '.');
+    else s = s.replace(/,/g, '');
+  }
+  const num = parseFloat(s);
+  if (isNaN(num)) return NaN;
+  return neg ? -Math.abs(num) : num;
+}
+
+function normalizeDate(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  let m;
+  // YYYY-MM-DD or YYYY/MM/DD
+  if ((m = s.match(/(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})/))) {
+    return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`;
+  }
+  // MM/DD/YYYY or DD.MM.YYYY
+  if ((m = s.match(/(\d{1,2})([/. -])(\d{1,2})\2(\d{2,4})/))) {
+    let a = parseInt(m[1], 10), b = parseInt(m[3], 10), y = m[4];
+    if (y.length === 2) y = '20' + y;
+    let month = a, day = b;
+    if (a > 12 && b <= 12) { day = a; month = b; }
+    else if (m[2] === '.' && b <= 12) { day = a; month = b; }
+    return `${y}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+  }
+  const d = new Date(s);
+  if (!isNaN(d.getTime())) return d.toISOString().slice(0, 10);
+  return s;
+}
+
+function detectDelimiter(text) {
+  const first = text.split(/\r?\n/)[0] || '';
+  const counts = { ',': (first.match(/,/g)||[]).length, ';': (first.match(/;/g)||[]).length, '\t': (first.match(/\t/g)||[]).length };
+  return Object.entries(counts).sort((a,b) => b[1] - a[1])[0][0] || ',';
+}
+
+function parseDelimited(text) {
+  const sep = detectDelimiter(text);
+  const rows = []; let row = []; let cell = ''; let q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i], nx = text[i+1];
+    if (q) {
+      if (ch === '"' && nx === '"') { cell += '"'; i++; }
+      else if (ch === '"') q = false;
+      else cell += ch;
+    } else {
+      if (ch === '"') q = true;
+      else if (ch === sep) { row.push(cell.trim()); cell = ''; }
+      else if (ch === '\r' && nx === '\n') { row.push(cell.trim()); rows.push(row); row = []; cell = ''; i++; }
+      else if (ch === '\n' || ch === '\r') { row.push(cell.trim()); rows.push(row); row = []; cell = ''; }
+      else cell += ch;
+    }
+  }
+  if (cell || row.length) { row.push(cell.trim()); rows.push(row); }
+  return rows.filter(r => r.some(c => c !== ''));
+}
+
+async function handleFiles(fileList) {
+  let added = 0;
+  for (const file of fileList) {
+    const text = (await file.text()).replace(/^\uFEFF/, '');
+    const rows = parseDelimited(text);
+    if (rows.length < 2) continue;
+    const hdr = rows[0].map(h => h.toLowerCase());
+    const find = (keys) => hdr.findIndex(h => keys.some(k => h.includes(k)));
+    const iDate = find(['date', 'time', 'posted', 'created', '일자', '날짜']);
+    const iDesc = find(['desc', 'merchant', 'name', 'memo', 'payee', 'narrative', 'details', '적요', '가맹점']);
+    const iAmt = find(['amount', 'total', 'net', 'value', '금액']);
+    const iDebit = find(['debit', 'withdrawal', 'outflow', '출금']);
+    const iCredit = find(['credit', 'deposit', 'inflow', '입금']);
+
+    for (let i = 1; i < rows.length; i++) {
+      const r = rows[i];
+      const date = normalizeDate(iDate >= 0 ? r[iDate] : r[0]);
+      const desc = (iDesc >= 0 ? r[iDesc] : (r[1] || 'Transaction')).replace(/\s+/g, ' ').trim();
+      let amt = NaN;
+      if (iAmt >= 0 && r[iAmt]) amt = parseAmount(r[iAmt]);
+      else {
+        const cr = iCredit >= 0 ? parseAmount(r[iCredit]) : NaN;
+        const dr = iDebit >= 0 ? parseAmount(r[iDebit]) : NaN;
+        if (!isNaN(cr) && cr !== 0) amt = Math.abs(cr);
+        else if (!isNaN(dr) && dr !== 0) amt = -Math.abs(dr);
+      }
+      if (isNaN(amt)) continue;
+      transactions.push({
+        id: crypto.randomUUID ? crypto.randomUUID() : String(Math.random()),
+        date: date || 'Unknown',
+        desc,
+        amount: +amt.toFixed(2),
+        category: classify(desc, amt),
+        source: file.name,
+        isDup: false
+      });
+      added++;
+    }
+  }
+  markDuplicates();
+  render();
+  toast(`✅ Imported & cleaned ${added} transactions!`);
+}
+
+function parsePastedText() {
+  const txt = document.getElementById('pasteInput').value.trim();
+  if (!txt) return;
+  const lines = txt.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  let added = 0;
+  for (const line of lines) {
+    const dateMatch = line.match(/(\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[/.-]\d{1,2}[/.-]\d{2,4})/);
+    const amtMatch = line.match(/([+-]?\s*[$€£₩]?\s*\(?\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{2})\)?|[+-]?\s*[$€£₩]?\s*\d+[.,]\d{2})(?:\s*(?:USD|EUR|GBP|KRW))?\s*$/i);
+    if (!amtMatch) continue;
+    const amt = parseAmount(amtMatch[1]);
+    if (isNaN(amt)) continue;
+    const date = dateMatch ? normalizeDate(dateMatch[1]) : new Date().toISOString().slice(0, 10);
+    let desc = line;
+    if (dateMatch) desc = desc.replace(dateMatch[0], '');
+    desc = desc.replace(amtMatch[0], '').replace(/\s+/g, ' ').trim() || 'Pasted Item';
+    transactions.push({
+      id: String(Math.random()),
+      date, desc, amount: +amt.toFixed(2),
+      category: classify(desc, amt),
+      source: 'Pasted Text',
+      isDup: false
+    });
+    added++;
+  }
+  markDuplicates();
+  render();
+  toast(`✨ Parsed ${added} messy lines into structured rows!`);
+}
+
+function markDuplicates() {
+  const seen = new Set();
+  transactions.forEach(t => {
+    const sig = `${t.date}|${t.desc.toLowerCase().replace(/[^a-z0-9]/g,'')}|${t.amount.toFixed(2)}`;
+    if (seen.has(sig)) t.isDup = true;
+    else { seen.add(sig); t.isDup = false; }
+  });
+}
+
+function addCustomRule() {
+  const kw = document.getElementById('ruleKw').value.trim().toLowerCase();
+  const cat = document.getElementById('ruleCat').value;
+  if (!kw) return;
+  rules.unshift({ kw: [kw], cat });
+  let updated = 0;
+  transactions.forEach(t => {
+    if (t.desc.toLowerCase().includes(kw)) { t.category = cat; updated++; }
+  });
+  document.getElementById('ruleKw').value = '';
+  render();
+  toast(`✅ Applied rule "${kw}" → ${cat} (${updated} rows updated)`);
+}
+
+function loadSampleMessyData() {
+  const samples = [
+    ['2026-11-02', 'STRIPE PAYOUT #88412 ACME CORP', 2450.00, 'stripe_nov.csv'],
+    ['2026-11-02', 'Stripe Fee - Invoice #1042', -71.35, 'stripe_nov.csv'],
+    ['2026-11-03', 'AWS EMEA CLOUD SERVICES', -142.80, 'chase_bank.csv'],
+    ['2026-11-03', 'AWS EMEA CLOUD SERVICES', -142.80, 'amex_dup.csv'], // Intentional duplicate!
+    ['2026-11-05', 'FIGMA PROFESSIONAL MONTHLY', -15.00, 'chase_bank.csv'],
+    ['2026-11-06', 'ANTHROPIC API USAGE', -48.50, 'chase_bank.csv'],
+    ['2026-11-08', 'CLIENT RETAINER - PIXEL STUDIO LLC', 1800.00, 'wise_usd.csv'],
+    ['2026-11-09', 'WISE FX TRANSFER FEE', -11.20, 'wise_usd.csv'],
+    ['2026-11-10', 'STARBUCKS COFFEE #4921 SEATTLE', -14.75, 'chase_bank.csv'],
+    ['2026-11-11', 'CLOUDFLARE PRO PLAN', -20.00, 'chase_bank.csv'],
+    ['2026-11-12', 'VERCEL PRO SUBSCRIPTION', -20.00, 'chase_bank.csv'],
+    ['2026-11-14', 'META ADS *CAMPAIGN NOV', -185.00, 'amex_nov.csv'],
+    ['2026-11-15', 'GUMROAD PAYOUT - DIGITAL PACKS', 342.60, 'gumroad.csv'],
+    ['2026-11-16', 'NOTION LABS PLUS PLAN', -10.00, 'chase_bank.csv'],
+    ['2026-11-17', 'UBER TRIP CLIENT MEETING', -34.20, 'amex_nov.csv'],
+    ['2026-11-18', 'FIVERR CONTRACTOR ILLUSTRATION', -120.00, 'paypal.csv'],
+    ['2026-11-19', 'APPLE STORE - USB-C HUB & CABLES', -89.00, 'amex_nov.csv'],
+    ['2026-11-20', 'UPWORK ESCROW RELEASE #551', 960.00, 'wise_usd.csv'],
+    ['2026-11-21', 'GITHUB COPILOT PRO', -10.00, 'chase_bank.csv'],
+    ['2026-11-22', 'GOOGLE ADS SEARCH CAMPAIGN', -110.40, 'amex_nov.csv'],
+    ['2026-11-22', 'GOOGLE ADS SEARCH CAMPAIGN', -110.40, 'amex_nov.csv'], // Intentional duplicate!
+    ['2026-11-24', 'ITCH.IO CREATOR PAYOUT', 188.90, 'paypal.csv'],
+    ['2026-11-25', 'CPA TAX CONSULTATION FEE', -250.00, 'chase_bank.csv'],
+    ['2026-11-27', 'OPENAI API CREDITS', -35.00, 'chase_bank.csv'],
+    ['2026-11-29', 'AMAZON.COM ERGONOMIC STAND', -64.99, 'amex_nov.csv'],
+    ['2026-12-01', 'STRIPE PAYOUT #89104 CONSULTING', 1950.00, 'stripe_dec.csv'],
+    ['2026-12-02', 'DELTA AIRLINES CONF TRIP', -412.00, 'amex_dec.csv'],
+    ['2026-12-03', 'AIRBNB STAY AUSTIN TX', -320.00, 'amex_dec.csv'],
+    ['2026-12-05', 'SUPABASE PRO PLAN', -25.00, 'chase_bank.csv'],
+    ['2026-12-06', 'ADOBE CREATIVE CLOUD', -59.99, 'chase_bank.csv'],
+    ['2026-12-08', 'LOCAL PRINT SHOP FLYERS', -42.50, 'chase_bank.csv'],
+    ['2026-12-10', 'CLIENT INVOICE #1055 FINAL', 1200.00, 'wise_usd.csv'],
+    ['2026-12-11', 'BEEHIIV NEWSLETTER SCALE', -39.00, 'chase_bank.csv'],
+    ['2026-12-12', 'STRIPE FEE - INVOICE #1055', -35.10, 'stripe_dec.csv'],
+    ['2026-12-13', 'UBER EATS TEAM LUNCH', -54.80, 'amex_dec.csv']
+  ];
+  transactions = samples.map((s, idx) => ({
+    id: 'smp_' + idx,
+    date: s[0], desc: s[1], amount: s[2],
+    category: classify(s[1], s[2]),
+    source: s[3], isDup: false
+  }));
+  markDuplicates();
+  render();
+  toast('⚡ Loaded 35 realistic messy rows (2 duplicates auto-caught)!');
+}
+
+function clearAll() {
+  transactions = [];
+  render();
+  toast('Workspace cleared.');
+}
+
+function getVisibleRows() {
+  const q = document.getElementById('fSearch').value.trim().toLowerCase();
+  const cat = document.getElementById('fCat').value;
+  const type = document.getElementById('fType').value;
+  const hideDups = document.getElementById('chkHideDups').checked;
+  return transactions.filter(t => {
+    if (hideDups && t.isDup) return false;
+    if (cat && t.category !== cat) return false;
+    if (type === 'income' && t.amount <= 0) return false;
+    if (type === 'expense' && t.amount >= 0) return false;
+    if (q && !`${t.desc} ${t.source} ${t.category}`.toLowerCase().includes(q)) return false;
+    return true;
+  }).sort((a,b) => b.date.localeCompare(a.date));
+}
+
+function fmtMoney(n) {
+  const sign = n < 0 ? '-' : '';
+  return `${sign}$${Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+}
+
+function esc(s) {
+  return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function updateRowCategory(id, newCat) {
+  const item = transactions.find(t => t.id === id);
+  if (item) { item.category = newCat; render(); }
+}
+
+function render() {
+  const rows = getVisibleRows();
+  const dupTotal = transactions.filter(t => t.isDup).length;
+  const income = rows.filter(r => r.amount > 0).reduce((s, r) => s + r.amount, 0);
+  const expense = rows.filter(r => r.amount < 0).reduce((s, r) => s + Math.abs(r.amount), 0);
+  const net = income - expense;
+  const categorized = rows.filter(r => r.category !== 'Uncategorized').length;
+  const pct = rows.length ? Math.round((categorized / rows.length) * 100) : 0;
+
+  document.getElementById('kCount').textContent = rows.length.toLocaleString();
+  document.getElementById('kDupInfo').textContent = `${dupTotal} duplicates auto-flagged`;
+  document.getElementById('kIncome').textContent = fmtMoney(income);
+  document.getElementById('kExpense').textContent = fmtMoney(-expense);
+  const netEl = document.getElementById('kNet');
+  netEl.textContent = fmtMoney(net);
+  netEl.style.color = net >= 0 ? '#10b981' : '#f43f5e';
+  document.getElementById('kCatPct').textContent = `${pct}%`;
+
+  // Category summary chips
+  const catTotals = {};
+  rows.forEach(r => { catTotals[r.category] = (catTotals[r.category] || 0) + r.amount; });
+  document.getElementById('catSummary').innerHTML = Object.entries(catTotals)
+    .sort((a,b) => Math.abs(b[1]) - Math.abs(a[1]))
+    .map(([c, sum]) => `<button class="cat-chip" onclick="document.getElementById('fCat').value='${esc(c)}'; render();">
+      <span>${esc(c)}</span>
+      <strong style="color:${sum >= 0 ? '#6ee7b7' : '#fda4af'}">${fmtMoney(sum)}</strong>
+    </button>`).join('') + (document.getElementById('fCat').value ? `<button class="cat-chip" onclick="document.getElementById('fCat').value=''; render();">✕ Reset Category</button>` : '');
+
+  const tbody = document.getElementById('tbody');
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center; padding:38px; color:var(--muted);">No transactions matching current filter.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map((r, i) => {
+    const opts = CATEGORIES.map(c => `<option value="${esc(c)}" ${c === r.category ? 'selected' : ''}>${esc(c)}</option>`).join('');
+    return `<tr class="${r.isDup ? 'dup-row' : ''}">
+      <td>${i + 1}</td>
+      <td style="font-family:monospace;">${esc(r.date)}</td>
+      <td><strong>${esc(r.desc)}</strong></td>
+      <td><select class="cat-select" onchange="updateRowCategory('${r.id}', this.value)">${opts}</select></td>
+      <td style="font-family:monospace; font-weight:700; color:${r.amount >= 0 ? '#6ee7b7' : '#fda4af'}">${fmtMoney(r.amount)}</td>
+      <td><span class="tag ${r.amount >= 0 ? 'tag-in' : 'tag-out'}">${r.amount >= 0 ? 'INCOME' : 'EXPENSE'}</span></td>
+      <td class="muted">${esc(r.source)}</td>
+      <td>${r.isDup ? '<span class="tag tag-dup">DUPLICATE</span>' : '<span class="muted">Clean</span>'}</td>
+    </tr>`;
+  }).join('');
+}
+
+// ==================== EXPORT CSV + MULTI-SHEET PURE-JS XLSX ====================
+function exportCleanCSV() {
+  const rows = getVisibleRows();
+  if (!rows.length) return toast('⚠️ Load or paste data first!');
+  const hdr = ['ISO_Date', 'Merchant_Description', 'Tax_Category', 'Amount', 'Type', 'Source_File'];
+  const lines = [hdr, ...rows.map(r => [r.date, r.desc, r.category, r.amount, r.amount >= 0 ? 'Income' : 'Expense', r.source])];
+  const csv = '\uFEFF' + lines.map(r => r.map(v => `"${String(v).replace(/"/g,'""')}"`).join(',')).join('\r\n');
+  dlBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), `LocalSheet_Clean_${new Date().toISOString().slice(0,10)}.csv`);
+  toast(`📄 Exported ${rows.length} clean rows to CSV!`);
+}
+
+function exportCleanXLSX() {
+  const u = (window.STORE_LINKS && window.STORE_LINKS.localSheetGumroad) || "../index.html";
+  if (confirm("2-Sheet Tax-Ready Excel (.xlsx) export is unlocked in LocalSheet Pro ($9 one-time, 100% offline file). Open Gumroad checkout?")) {
+    window.open(u, "_blank");
+  }
+  return;
+}
+function _disabled_exportCleanXLSX() {
+  const rows = getVisibleRows();
+  if (!rows.length) return toast('⚠️ Load or paste data first!');
+  const txRows = [['ISO Date', 'Merchant / Description', 'Tax Category', 'Amount', 'Type', 'Source File']];
+  rows.forEach(r => txRows.push([r.date, r.desc, r.category, r.amount, r.amount >= 0 ? 'Income' : 'Expense', r.source]));
+
+  const summaryMap = {};
+  rows.forEach(r => {
+    if (!summaryMap[r.category]) summaryMap[r.category] = { count: 0, total: 0 };
+    summaryMap[r.category].count++;
+    summaryMap[r.category].total += r.amount;
+  });
+  const sumRows = [['Tax Category', 'Transaction Count', 'Net Total ($)']];
+  Object.entries(summaryMap).sort((a,b) => b[1].total - a[1].total)
+    .forEach(([c, v]) => sumRows.push([c, v.count, +v.total.toFixed(2)]));
+
+  const blob = buildTwoSheetXLSX(txRows, sumRows);
+  dlBlob(blob, `LocalSheet_TaxReady_${new Date().toISOString().slice(0,10)}.xlsx`);
+  toast(`📥 Exported 2-sheet Tax-Ready Excel (.xlsx) with ${rows.length} rows!`);
+}
+
+function dlBlob(blob, name) {
+  const u = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = u; a.download = name;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(u), 1000);
+}
+
+function buildTwoSheetXLSX(sheet1Rows, sheet2Rows) {
+  const xmlEsc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const colL = n => { let s=''; while(n>=0){ s=String.fromCharCode((n%26)+65)+s; n=Math.floor(n/26)-1; } return s; };
+  const mkSheet = (rows, widths) => {
+    const cols = '<cols>' + widths.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('') + '</cols>';
+    let body = '';
+    rows.forEach((r, ri) => {
+      let cxml = '';
+      r.forEach((v, ci) => {
+        const ref = colL(ci) + (ri + 1);
+        const st = ri === 0 ? ' s="1"' : '';
+        if (typeof v === 'number' && !isNaN(v)) cxml += `<c r="${ref}"${st}><v>${v}</v></c>`;
+        else cxml += `<c r="${ref}" t="inlineStr"${st}><is><t>${xmlEsc(v)}</t></is></c>`;
+      });
+      body += `<row r="${ri+1}">${cxml}</row>`;
+    });
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${cols}<sheetData>${body}</sheetData></worksheet>`;
+  };
+  const files = {
+    '[Content_Types].xml': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,
+    '_rels/.rels': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+    'xl/workbook.xml': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Clean_Transactions" sheetId="1" r:id="rId1"/><sheet name="Tax_Summary" sheetId="2" r:id="rId2"/></sheets></workbook>`,
+    'xl/_rels/workbook.xml.rels': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`,
+    'xl/styles.xml': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="10"/><name val="Calibri"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0F766E"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs></styleSheet>`,
+    'xl/worksheets/sheet1.xml': mkSheet(sheet1Rows, [14, 38, 22, 14, 12, 22]),
+    'xl/worksheets/sheet2.xml': mkSheet(sheet2Rows, [26, 20, 18])
+  };
+  return mkZip(files, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+
+function mkZip(fileMap, mime) {
+  const enc = new TextEncoder();
+  const tbl = new Uint32Array(256);
+  for (let i=0;i<256;i++){ let c=i; for(let k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1); tbl[i]=c>>>0; }
+  const crc32 = b => { let c=0xFFFFFFFF; for(let i=0;i<b.length;i++) c=tbl[(c^b[i])&0xFF]^(c>>>8); return (c^0xFFFFFFFF)>>>0; };
+  const parts=[], cent=[]; let off=0;
+  for (const [name, content] of Object.entries(fileMap)) {
+    const nb = enc.encode(name), db = enc.encode(content), crc = crc32(db);
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0,0x04034b50,true); lh.setUint16(4,20,true); lh.setUint16(6,0x0800,true);
+    lh.setUint32(14,crc,true); lh.setUint32(18,db.length,true); lh.setUint32(22,db.length,true); lh.setUint16(26,nb.length,true);
+    parts.push(new Uint8Array(lh.buffer), nb, db);
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0,0x02014b50,true); ch.setUint16(4,20,true); ch.setUint16(6,20,true); ch.setUint16(8,0x0800,true);
+    ch.setUint32(16,crc,true); ch.setUint32(20,db.length,true); ch.setUint32(24,db.length,true); ch.setUint16(28,nb.length,true); ch.setUint32(42,off,true);
+    cent.push(new Uint8Array(ch.buffer), nb);
+    off += 30 + nb.length + db.length;
+  }
+  const cSize = cent.reduce((s,a)=>s+a.length, 0);
+  const eo = new DataView(new ArrayBuffer(22));
+  eo.setUint32(0,0x06054b50,true); eo.setUint16(8,Object.keys(fileMap).length,true); eo.setUint16(10,Object.keys(fileMap).length,true);
+  eo.setUint32(12,cSize,true); eo.setUint32(16,off,true);
+  return new Blob([...parts, ...cent, new Uint8Array(eo.buffer)], { type: mime });
+}
+</script>
+</body>
+</html>

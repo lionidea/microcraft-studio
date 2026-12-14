@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>BizRadar KR v1.0 — 전국 신규·폐업 인허가 B2B 영업 DB 추출기</title>
+<style>
+  :root {
+    --bg: #0b1120;
+    --surface: #111827;
+    --surface-2: #1e293b;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --primary: #10b981;
+    --primary-hover: #059669;
+    --danger: #f43f5e;
+    --amber: #f59e0b;
+    --blue: #38bdf8;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Malgun Gothic", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #111827 60%, #064e3b 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 28px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo-badge {
+    width: 42px; height: 42px; border-radius: 10px;
+    background: linear-gradient(135deg, #10b981, #0ea5e9);
+    display: grid; place-items: center; font-weight: 900; font-size: 18px; color: #052e16;
+    box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);
+  }
+  .brand h1 { font-size: 20px; font-weight: 800; letter-spacing: -0.3px; }
+  .brand p { font-size: 12.5px; color: var(--muted); }
+  .header-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 9px 15px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { background: #293548; border-color: #475569; }
+  .btn-primary { background: var(--primary); color: #022c22; border-color: var(--primary); }
+  .btn-primary:hover { background: var(--primary-hover); color: #ecfdf5; }
+  .btn-blue { background: #0284c7; color: #fff; border-color: #0284c7; }
+  .btn-blue:hover { background: #0369a1; }
+  .btn-amber { background: #d97706; color: #fff; border-color: #d97706; }
+  .btn-amber:hover { background: #b45309; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+  .container { max-width: 1420px; margin: 0 auto; padding: 22px 24px 60px; }
+
+  .tabs {
+    display: flex; gap: 8px; margin-bottom: 18px; border-bottom: 1px solid var(--border); padding-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    padding: 9px 16px; border-radius: 8px; border: 1px solid transparent;
+    background: transparent; color: var(--muted); font-weight: 700; font-size: 13.5px; cursor: pointer;
+  }
+  .tab-btn.active { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .grid-2 { display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px; margin-bottom: 18px; }
+  @media (max-width: 960px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+  }
+  .card h2 { font-size: 15px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .subtext { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
+
+  .dropzone {
+    border: 2px dashed #475569;
+    border-radius: 10px;
+    padding: 24px 16px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s;
+    background: rgba(30, 41, 59, 0.45);
+  }
+  .dropzone.dragover { border-color: var(--primary); background: rgba(16, 185, 129, 0.12); }
+  .dropzone strong { display: block; font-size: 14.5px; margin-bottom: 4px; color: #e2e8f0; }
+  .dropzone span { font-size: 12px; color: var(--muted); }
+
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 1024px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+  .kpi {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+  .kpi .label { font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .kpi .val { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; }
+  .kpi .hint { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .c-green { color: var(--primary); }
+  .c-red { color: var(--danger); }
+  .c-blue { color: var(--blue); }
+  .c-amber { color: var(--amber); }
+
+  .preset-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .preset-pill {
+    padding: 8px 14px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--muted); cursor: pointer;
+  }
+  .preset-pill.active-open { background: rgba(16, 185, 129, 0.18); border-color: var(--primary); color: #6ee7b7; }
+  .preset-pill.active-close { background: rgba(244, 63, 94, 0.18); border-color: var(--danger); color: #fda4af; }
+  .preset-pill.active-all { background: rgba(56, 189, 248, 0.18); border-color: var(--blue); color: #7dd3fc; }
+
+  .filter-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 1100px) { .filter-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 640px) { .filter-grid { grid-template-columns: 1fr 1fr; } }
+
+  .field label { display: block; font-size: 11.5px; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+  .field input, .field select, .field textarea {
+    width: 100%; padding: 8px 10px; border-radius: 8px;
+    border: 1px solid var(--border); background: #0f172a; color: var(--text); font-size: 13px;
+  }
+  .field input:focus, .field select:focus { outline: none; border-color: var(--primary); }
+
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 10px; margin: 14px 0 10px;
+  }
+  .status-pill {
+    font-size: 12.5px; padding: 5px 10px; border-radius: 6px;
+    background: rgba(56, 189, 248, 0.12); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.3);
+  }
+
+  .table-wrap {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: auto;
+    max-height: 520px;
+    background: var(--surface);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 1080px; }
+  thead { position: sticky; top: 0; background: #1e293b; z-index: 2; }
+  th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid #1e293b; }
+  th { font-weight: 700; color: #cbd5e1; white-space: nowrap; }
+  tbody tr:hover { background: rgba(51, 65, 85, 0.35); }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap;
+  }
+  .badge-open { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
+  .badge-close { background: rgba(244, 63, 94, 0.2); color: #fda4af; }
+  .badge-etc { background: rgba(148, 163, 184, 0.2); color: #cbd5e1; }
+  .map-link {
+    color: var(--blue); text-decoration: none; font-weight: 600; margin-right: 8px; white-space: nowrap;
+  }
+  .map-link:hover { text-decoration: underline; }
+
+  .hotspots { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  .hot-chip {
+    background: #1e293b; border: 1px solid var(--border); padding: 5px 10px;
+    border-radius: 8px; font-size: 12px; cursor: pointer;
+  }
+  .hot-chip:hover { border-color: var(--primary); }
+
+  .guide-box { line-height: 1.75; font-size: 13.5px; color: #cbd5e1; }
+  .guide-box h3 { color: #f8fafc; margin: 16px 0 6px; font-size: 15px; }
+  .guide-box ol, .guide-box ul { padding-left: 20px; margin-bottom: 10px; }
+  .guide-box code {
+    background: #1e293b; padding: 2px 6px; border-radius: 4px; color: #6ee7b7; font-size: 12.5px;
+  }
+  .disclaimer {
+    margin-top: 24px; padding: 14px 16px; border-radius: 10px;
+    background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.3);
+    font-size: 12px; color: #fde68a;
+  }
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; background: #10b981; color: #022c22;
+    padding: 12px 18px; border-radius: 10px; font-weight: 700; font-size: 13.5px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.45); display: none; z-index: 999;
+  }
+</style>
+<script src="../links.js"></script>
+</head>
+<body>
+<div style="background:#065f46;color:#ecfdf5;padding:10px 18px;font-size:13px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+  <span>⚡ <strong>무료 라이브 체험판</strong> — 샘플 데이터 60건으로 신규·폐업 필터, 평수 환산, 네이버지도 링크를 지금 바로 테스트해보세요!</span>
+  <div>
+    <a href="../index.html" style="color:#a7f3d0;margin-right:12px;text-decoration:none;font-weight:700;">← 스토어 홈</a>
+    <a id="demoBuyBtn" href="#" target="_blank" style="background:#10b981;color:#022c22;padding:6px 12px;border-radius:6px;text-decoration:none;font-weight:800;">정식 무제한 로컬버전 구매 (크몽)</a>
+  </div>
+</div>
+
+<header>
+  <div class="brand">
+    <div class="logo-badge">BR</div>
+    <div>
+      <h1>BizRadar KR <span style="font-size:12px; color:#6ee7b7; font-weight:700;">v1.0 PRO</span></h1>
+      <p>전국 신규 인허가 · 폐업 사업장 B2B 영업 DB 원클릭 엑셀 추출기 (설치 불필요 · 100% 로컬 처리)</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="btn btn-amber" onclick="loadDemoData()">⚡ 실전 샘플 데이터(60건) 바로 체험</button>
+    <button class="btn btn-primary" onclick="exportXLSX()">📥 엑셀(.xlsx) 다운로드</button>
+    <button class="btn btn-blue" onclick="exportCSV()">📄 CSV 다운로드</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('main', this)">📊 1. 파일 초고속 추출 (추천 · API키 불필요)</button>
+    <button class="tab-btn" onclick="switchTab('api', this)">🔌 2. 공공데이터포털 Open API 직접 연동</button>
+    <button class="tab-btn" onclick="switchTab('guide', this)">📘 3. 초보자 2분 사용 가이드 & 무료 데이터 받는 곳</button>
+  </div>
+
+  <!-- TAB 1: MAIN FILE MODE -->
+  <div id="tab-main" class="tab-panel active">
+    <div class="grid-2">
+      <div class="card">
+        <h2>📂 공공 인허가 CSV 파일 업로드 (다중 파일 지원)</h2>
+        <p class="subtext">행정안전부 공공데이터포털(<code>data.go.kr</code>) · 지방행정인허가(<code>localdata.go.kr</code>)에서 받은 업종별 CSV 파일을 드래그하세요. <b>EUC-KR / UTF-8 인코딩 자동 감지</b>되며 데이터가 외부 서버로 전송되지 않습니다.</p>
+        <div id="dropzone" class="dropzone" onclick="document.getElementById('fileInput').click()">
+          <strong>여기에 CSV 파일을 드래그하거나 클릭해서 선택하세요</strong>
+          <span>음식점 · 카페 · 미용실 · 병원 · 약국 · 학원 · 숙박업 · 통신판매업 등 전국 200여 개 인허가 업종 모두 자동 인식</span>
+          <input type="file" id="fileInput" accept=".csv,.txt" multiple style="display:none" onchange="handleFiles(this.files)" />
+        </div>
+      </div>
+      <div class="card">
+        <h2>🔥 상권 밀집 TOP 구역 (클릭하면 해당 지역만 즉시 필터)</h2>
+        <p class="subtext">현재 필터 조건에서 신규 개업 또는 폐업이 가장 많이 발생한 시·군·구 핫스팟입니다. 외근 영업 동선 짤 때 바로 활용하세요.</p>
+        <div id="hotspots" class="hotspots">
+          <span class="subtext">데이터를 불러오면 지역별 핫스팟이 자동 분석됩니다.</span>
+        </div>
+        <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+          <span style="font-size:12px; color:var(--muted);">💡 처음 써보신다면 우측 상단 <b>[실전 샘플 데이터]</b> 버튼을 눌러보세요.</span>
+          <button class="btn btn-sm" onclick="clearAllData()">🗑 데이터 초기화</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI ROW -->
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="label">전체 로드 건수</div>
+        <div class="val" id="kpiTotal">0</div>
+        <div class="hint">업로드/연동된 원본</div>
+      </div>
+      <div class="kpi">
+        <div class="label">필터 추출 (영업 타겟)</div>
+        <div class="val c-blue" id="kpiFiltered">0</div>
+        <div class="hint">엑셀 다운로드 대상</div>
+      </div>
+      <div class="kpi">
+        <div class="label">신규 인허가 (개업)</div>
+        <div class="val c-green" id="kpiOpen">0</div>
+        <div class="hint">POS · 간판 · 인테리어 · 세무</div>
+      </div>
+      <div class="kpi">
+        <div class="label">폐업 · 휴업 매물</div>
+        <div class="val c-red" id="kpiClose">0</div>
+        <div class="hint">중고장비 · 철거 · 상가중개</div>
+      </div>
+      <div class="kpi">
+        <div class="label">평균 매장 면적</div>
+        <div class="val c-amber" id="kpiAvgArea">0평</div>
+        <div class="hint" id="kpiAvgSqm">0.0 ㎡ 기준</div>
+      </div>
+    </div>
+
+    <!-- FILTER PANEL -->
+    <div class="card" style="margin-bottom:16px;">
+      <div class="preset-bar">
+        <button id="pill-open" class="preset-pill active-open" onclick="setMode('open')">🟢 신규 개업 타겟만 보기</button>
+        <button id="pill-close" class="preset-pill" onclick="setMode('close')">🔴 폐업·휴업 긴급 타겟만 보기</button>
+        <button id="pill-all" class="preset-pill" onclick="setMode('all')">🔵 전체 사업장 보기</button>
+        <button class="btn btn-sm" onclick="setQuickDays(7)">최근 7일</button>
+        <button class="btn btn-sm" onclick="setQuickDays(30)">최근 30일</button>
+        <button class="btn btn-sm" onclick="setQuickDays(90)">최근 90일</button>
+        <button class="btn btn-sm" onclick="setQuickDays(0)">전체 기간</button>
+      </div>
+
+      <div class="filter-grid">
+        <div class="field">
+          <label>시작 기준일 (인허가/폐업일)</label>
+          <input type="date" id="fStartDate" onchange="applyFilters()" />
+        </div>
+        <div class="field">
+          <label>종료 기준일</label>
+          <input type="date" id="fEndDate" onchange="applyFilters()" />
+        </div>
+        <div class="field">
+          <label>지역 포함 키워드 (예: 강남구, 분당)</label>
+          <input type="text" id="fRegion" placeholder="콤마(,)로 다중 입력 가능" oninput="applyFilters()" />
+        </div>
+        <div class="field">
+          <label>업종 / 상호 키워드 (예: 카페, 한식)</label>
+          <input type="text" id="fKeyword" placeholder="콤마(,)로 다중 입력 가능" oninput="applyFilters()" />
+        </div>
+        <div class="field">
+          <label>최소 면적 (평 이상)</label>
+          <input type="number" id="fMinPyeong" min="0" placeholder="예: 15" oninput="applyFilters()" />
+        </div>
+        <div class="field">
+          <label>제외 키워드 (예: 편의점, 프랜차이즈)</label>
+          <input type="text" id="fExclude" placeholder="불필요 업종 제외" oninput="applyFilters()" />
+        </div>
+      </div>
+    </div>
+
+    <!-- TABLE TOOLBAR -->
+    <div class="toolbar">
+      <div class="status-pill" id="statusText">대기 중 — CSV 파일을 업로드하거나 [실전 샘플 데이터]를 불러오세요.</div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <label style="font-size:12px; color:var(--muted);">정렬:</label>
+        <select id="fSort" onchange="applyFilters()" style="padding:6px 10px; border-radius:6px; background:#0f172a; color:#fff; border:1px solid var(--border); font-size:12.5px;">
+          <option value="date_desc">최신 기준일순</option>
+          <option value="area_desc">매장 큰 평수순</option>
+          <option value="name_asc">상호명 가나다순</option>
+        </select>
+        <button class="btn btn-sm btn-primary" onclick="exportXLSX()">📥 현재 결과 엑셀(.xlsx) 저장</button>
+      </div>
+    </div>
+
+    <!-- DATA TABLE -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>상태</th>
+            <th>사업장명 (상호)</th>
+            <th>업태/업종</th>
+            <th>인허가일</th>
+            <th>폐업일</th>
+            <th>면적 (평 / ㎡)</th>
+            <th>소재지 주소</th>
+            <th>대표 전화(공공등록)</th>
+            <th>지도 빠른 확인</th>
+          </tr>
+        </thead>
+        <tbody id="tableBody">
+          <tr><td colspan="10" style="text-align:center; padding:36px; color:var(--muted);">표시할 데이터가 없습니다. 상단의 [실전 샘플 데이터] 또는 공공 인허가 CSV 파일을 불러오세요.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TAB 2: OPEN API MODE -->
+  <div id="tab-api" class="tab-panel">
+    <div class="card">
+      <h2>🔌 공공데이터포털 (data.go.kr) Open API 직접 연동</h2>
+      <p class="subtext">공공데이터포털에서 무료 발급받은 일반 인증키(Encoding/Decoding)와 업종별 인허가 Open API 주소를 입력하면 실시간 데이터를 불러와 [파일 초고속 추출] 탭의 필터·엑셀 엔진으로 바로 넘겨줍니다.</p>
+      <div class="grid-2">
+        <div class="field">
+          <label>공공데이터포털 인증키 (ServiceKey)</label>
+          <input type="text" id="apiKey" placeholder="발급받은 인증키를 붙여넣으세요 (브라우저에만 안전 저장)" />
+        </div>
+        <div class="field">
+          <label>Open API 엔드포인트 URL (JSON 지원 API)</label>
+          <input type="text" id="apiUrl" placeholder="예: https://apis.data.go.kr/..." />
+        </div>
+      </div>
+      <div class="filter-grid" style="grid-template-columns: repeat(3, 1fr);">
+        <div class="field">
+          <label>요청 페이지 번호 (pageNo)</label>
+          <input type="number" id="apiPage" value="1" min="1" />
+        </div>
+        <div class="field">
+          <label>한 번에 가져올 건수 (numOfRows)</label>
+          <input type="number" id="apiRows" value="200" min="10" max="1000" />
+        </div>
+        <div class="field">
+          <label>추가 쿼리 파라미터 (선택)</label>
+          <input type="text" id="apiExtra" placeholder="예: resultType=json" value="resultType=json" />
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:12px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="fetchOpenAPI()">🚀 API 데이터 실시간 불러오기</button>
+        <button class="btn" onclick="saveApiConfig()">💾 인증키 로컬 저장</button>
+      </div>
+      <div id="apiLog" style="margin-top:14px; font-size:12.5px; color:var(--muted); background:#0f172a; padding:12px; border-radius:8px; border:1px solid var(--border);">
+        API 호출 상태가 여기에 표시됩니다. (참고: 일부 공공 API는 브라우저 CORS 정책상 직접 호출이 제한될 수 있으며, 이 경우 가장 빠르고 안정적인 [1번 탭: 공식 일별 CSV 파일 업로드] 방식을 권장합니다.)
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: GUIDE -->
+  <div id="tab-guide" class="tab-panel">
+    <div class="card guide-box">
+      <h2>📘 비개발자 초보자용 2분 실전 활용 매뉴얼</h2>
+      <h3>STEP 1. 매일 최신 전국 인허가·폐업 데이터 무료로 받기 (30초)</h3>
+      <ol>
+        <li>행정안전부 공식 공공데이터포털 <code>https://www.data.go.kr</code> 에 접속합니다. (회원가입 없이도 파일 다운로드 가능)</li>
+        <li>검색창에 영업하려는 업종을 입력합니다. 예: <code>일반음식점 인허가</code>, <code>휴게음식점(카페)</code>, <code>미용업</code>, <code>병원</code>, <code>통신판매업</code></li>
+        <li><strong>파일데이터(CSV)</strong> 탭에서 최신 일자 CSV를 다운로드합니다. (매일 전일 신규·폐업 내역이 자동 반영됩니다.)</li>
+        <li>받은 CSV 파일을 이 프로그램의 <strong>[1. 파일 초고속 추출]</strong> 영역에 그대로 끌어다 놓으면 끝!</li>
+      </ol>
+
+      <h3>STEP 2. 업종별 고수익 B2B 영업 세팅 공식</h3>
+      <ul>
+        <li><strong>POS · 키오스크 · 간판 · 방역 · 식자재 · 세무사 영업:</strong> 상단 <code>🟢 신규 개업 타겟</code> + <code>최근 7일</code> + 내 담당 구(예: <code>강남구, 서초구</code>) 입력 → 엑셀 저장 → 네이버 지도 링크 클릭해 오픈 전 인테리어 단계 매장 선점!</li>
+        <li><strong>중고 주방기기 매입 · 철거 · 원상복구 · 상가 중개사:</strong> 상단 <code>🔴 폐업·휴업 긴급 타겟</code> + <code>최소 면적 20평 이상</code> 입력 → 대형 폐업 매장 즉시 리스트업!</li>
+      </ul>
+
+      <h3>STEP 3. 왜 엑셀(.xlsx) 파일이 바로 열리나요?</h3>
+      <p>BizRadar KR은 <strong>외부 서버 전송이나 파이썬 설치 없이</strong> 브라우저 내부에서 순수 엑셀(.xlsx) 파일을 즉시 생성합니다. 평수 자동 환산, 네이버/카카오 지도 바로가기 주소, 깔끔한 열 너비까지 자동으로 맞춰져 나옵니다.</p>
+    </div>
+  </div>
+
+  <div class="disclaimer">
+    <strong>⚠️ 합법적 활용 및 면책 안내:</strong> 본 프로그램은 행정안전부 공공데이터포털(data.go.kr) 및 지자체 공개 인허가 데이터를 사용자가 직접 가공·필터링할 수 있도록 돕는 오프라인 유틸리티입니다. 모든 데이터 처리는 사용자 PC 내부에서만 실행되며 외부로 전송되지 않습니다. 추출된 사업장 정보의 영업·마케팅 활용 시 개인정보보호법 및 정보통신망법(광고성 정보 전송 제한 등)을 준수해야 하며, 활용에 따른 책임은 사용자 본인에게 있습니다.
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+// ==================== STATE ====================
+let rawRecords = [];
+let filteredRecords = [];
+let currentMode = 'open'; // 'open' | 'close' | 'all'
+
+// Load saved API config if present
+window.addEventListener('DOMContentLoaded', () => {
+  const k = localStorage.getItem('bizradar_apikey');
+  const u = localStorage.getItem('bizradar_apiurl');
+  if (k) document.getElementById('apiKey').value = k;
+  if (u) document.getElementById('apiUrl').value = u;
+  setupDragDrop();
+  loadDemoData();
+  const db = document.getElementById("demoBuyBtn");
+  if (db) db.href = (window.STORE_LINKS && window.STORE_LINKS.bizRadarKmong) || "../index.html";
+});
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  setTimeout(() => { t.style.display = 'none'; }, 2800);
+}
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ==================== DRAG & DROP & CSV PARSING ====================
+function setupDragDrop() {
+  const dz = document.getElementById('dropzone');
+  ['dragenter','dragover'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.add('dragover'); }));
+  ['dragleave','drop'].forEach(ev => dz.addEventListener(ev, e => { e.preventDefault(); dz.classList.remove('dragover'); }));
+  dz.addEventListener('drop', e => { if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files); });
+}
+
+async function handleFiles(fileList) {
+  let added = 0;
+  for (const file of fileList) {
+    const buf = await file.arrayBuffer();
+    const text = decodeKoreanBuffer(buf);
+    const parsed = parseCSV(text);
+    const mapped = mapKoreanColumns(parsed);
+    rawRecords = rawRecords.concat(mapped);
+    added += mapped.length;
+  }
+  showToast(`✅ ${added.toLocaleString()}건 데이터 로드 완료!`);
+  applyFilters();
+}
+
+function decodeKoreanBuffer(arrayBuffer) {
+  // Try UTF-8 first; if replacement character U+FFFD appears heavily, fallback to EUC-KR
+  const utf8 = new TextDecoder('utf-8', { fatal: false }).decode(arrayBuffer);
+  const badCount = (utf8.match(/\uFFFD/g) || []).length;
+  if (badCount > 5) {
+    try {
+      return new TextDecoder('euc-kr').decode(arrayBuffer);
+    } catch (e) {
+      return utf8;
+    }
+  }
+  return utf8.replace(/^\uFEFF/, '');
+}
+
+function parseCSV(text) {
+  const rows = [];
+  let row = [];
+  let cell = '';
+  let inQuotes = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    const next = text[i + 1];
+    if (inQuotes) {
+      if (ch === '"' && next === '"') { cell += '"'; i++; }
+      else if (ch === '"') { inQuotes = false; }
+      else { cell += ch; }
+    } else {
+      if (ch === '"') { inQuotes = true; }
+      else if (ch === ',') { row.push(cell.trim()); cell = ''; }
+      else if (ch === '\r' && next === '\n') { row.push(cell.trim()); rows.push(row); row = []; cell = ''; i++; }
+      else if (ch === '\n' || ch === '\r') { row.push(cell.trim()); rows.push(row); row = []; cell = ''; }
+      else { cell += ch; }
+    }
+  }
+  if (cell.length > 0 || row.length > 0) { row.push(cell.trim()); rows.push(row); }
+  return rows.filter(r => r.length > 1 && r.some(c => c !== ''));
+}
+
+function normalizeDate(str) {
+  if (!str) return '';
+  const digits = String(str).replace(/[^0-9]/g, '');
+  if (digits.length >= 8) {
+    return `${digits.slice(0,4)}-${digits.slice(4,6)}-${digits.slice(6,8)}`;
+  }
+  return '';
+}
+
+function mapKoreanColumns(rows) {
+  if (rows.length < 2) return [];
+  const headers = rows[0].map(h => h.replace(/\s+/g, ''));
+  const findCol = (candidates) => {
+    for (const c of candidates) {
+      const idx = headers.findIndex(h => h.includes(c));
+      if (idx !== -1) return idx;
+    }
+    return -1;
+  };
+
+  const idxName = findCol(['사업장명', '상호', '업소명', 'bplcNm']);
+  const idxStatus = findCol(['영업상태명', '상세영업상태명', '상태명', 'trdStateNm']);
+  const idxOpen = findCol(['인허가일자', '허가일자', '개업일', 'apvPermYmd']);
+  const idxClose = findCol(['폐업일자', '휴업시작일자', '폐업일', 'dcbYmd']);
+  const idxRoadAddr = findCol(['도로명전체주소', '도로명주소', 'rdnWhlAddr']);
+  const idxJibunAddr = findCol(['소재지전체주소', '지번주소', 'siteWhlAddr']);
+  const idxArea = findCol(['소재지면적', '시설총규모', '면적', 'siteArea']);
+  const idxCategory = findCol(['업태구분명', '위생업태명', '개방서비스명', '업종', 'uptaeNm']);
+  const idxPhone = findCol(['소재지전화', '전화번호', 'siteTel']);
+
+  const out = [];
+  for (let i = 1; i < rows.length; i++) {
+    const r = rows[i];
+    const name = idxName >= 0 ? (r[idxName] || '') : '';
+    if (!name) continue;
+    const statusRaw = idxStatus >= 0 ? (r[idxStatus] || '영업') : '영업';
+    const openDate = normalizeDate(idxOpen >= 0 ? r[idxOpen] : '');
+    const closeDate = normalizeDate(idxClose >= 0 ? r[idxClose] : '');
+    const road = idxRoadAddr >= 0 ? (r[idxRoadAddr] || '') : '';
+    const jibun = idxJibunAddr >= 0 ? (r[idxJibunAddr] || '') : '';
+    const addr = road || jibun;
+    const sqm = parseFloat(idxArea >= 0 ? String(r[idxArea] || '0').replace(/[^0-9.]/g, '') : '0') || 0;
+    const pyeong = +(sqm / 3.3058).toFixed(1);
+    const category = idxCategory >= 0 ? (r[idxCategory] || '기타') : '기타';
+    const phone = idxPhone >= 0 ? (r[idxPhone] || '') : '';
+
+    const isClosed = statusRaw.includes('폐업') || statusRaw.includes('휴업') || statusRaw.includes('취소') || (closeDate !== '' && !statusRaw.includes('영업/정상'));
+    out.push({
+      name,
+      status: statusRaw || (isClosed ? '폐업' : '영업/정상'),
+      isClosed,
+      openDate,
+      closeDate,
+      refDate: isClosed ? (closeDate || openDate) : openDate,
+      addr,
+      sqm: +sqm.toFixed(1),
+      pyeong,
+      category,
+      phone
+    });
+  }
+  return out;
+}
+
+// ==================== DEMO DATA GENERATOR (REALISTIC KOREA SAMPLES) ====================
+function loadDemoData() {
+  const today = new Date();
+  const fmt = (daysAgo) => {
+    const d = new Date(today.getTime() - daysAgo * 86400000);
+    return d.toISOString().slice(0, 10);
+  };
+  const areas = [
+    ['서울특별시 강남구 역삼동 테헤란로', '서울 강남구'],
+    ['서울특별시 성동구 성수동2가 연무장길', '서울 성동구'],
+    ['서울특별시 마포구 서교동 잔다리로', '서울 마포구'],
+    ['서울특별시 송파구 잠실동 올림픽로', '서울 송파구'],
+    ['경기도 성남시 분당구 정자동 정자일로', '경기 성남시'],
+    ['경기도 수원시 영통구 광교중앙로', '경기 수원시'],
+    ['부산광역시 해운대구 우동 해운대해변로', '부산 해운대구'],
+    ['대구광역시 수성구 범어동 달구벌대로', '대구 수성구']
+  ];
+  const openTemplates = [
+    ['브루잉룸 성수', '커피숍(휴게음식점)', 52.4],
+    ['화로미식 역삼점', '한식(일반음식점)', 118.6],
+    ['오마카세 하루', '일식(일반음식점)', 66.0],
+    ['필라테스 더코어', '체력단련장업', 142.0],
+    ['메종드베이커리', '제과점영업', 85.2],
+    ['라벤더 피부의원', '의원(의료기관)', 195.5],
+    ['네일아뜰리에 루나', '미용업(네일)', 36.8],
+    ['스시코우지 광교', '일식(일반음식점)', 74.1],
+    ['크래프트비어 펍88', '호프/통닭', 128.0],
+    ['바른정형외과', '의원(의료기관)', 248.0],
+    ['달빛포차 해운대', '경양식/주점', 93.4],
+    ['모닝그라인드 카페', '커피숍(휴게음식점)', 41.2],
+    ['프레시샐러드 랩', '분식/휴게음식점', 33.5],
+    ['소담한정식 분당', '한식(일반음식점)', 165.0],
+    ['헤어살롱 모먼트', '미용업(일반)', 62.7]
+  ];
+  const closeTemplates = [
+    ['구)황금족발 본점', '한식(일반음식점)', 132.5],
+    ['구)블루웨이브 카페', '커피숍(휴게음식점)', 98.4],
+    ['구)스타노래연습장', '노래연습장업', 184.0],
+    ['구)홍콩반점 지점', '중국식(일반음식점)', 112.0],
+    ['구)바디핏 헬스클럽', '체력단련장업', 310.2],
+    ['구)동네분식마당', '분식', 48.0],
+    ['구)비스트로 와인바', '경양식/주점', 88.6],
+    ['구)오션씨푸드 뷔페', '뷔페식', 265.0],
+    ['구)더치커피 로스터리', '커피숍(휴게음식점)', 76.3],
+    ['구)미소치과의원', '치과의원', 154.0]
+  ];
+
+  const demo = [];
+  for (let i = 0; i < 36; i++) {
+    const t = openTemplates[i % openTemplates.length];
+    const a = areas[i % areas.length];
+    const daysAgo = (i * 2) % 28;
+    const sqm = +(t[2] + (i % 5) * 9.5).toFixed(1);
+    demo.push({
+      name: `${t[0]} ${i >= openTemplates.length ? (i % 9 + 1) + '호점' : ''}`.trim(),
+      status: '영업/정상',
+      isClosed: false,
+      openDate: fmt(daysAgo),
+      closeDate: '',
+      refDate: fmt(daysAgo),
+      addr: `${a[0]} ${102 + i * 7}, 1층`,
+      sqm,
+      pyeong: +(sqm / 3.3058).toFixed(1),
+      category: t[1],
+      phone: `02-55${i % 10}-${1000 + i * 37}`
+    });
+  }
+  for (let i = 0; i < 24; i++) {
+    const t = closeTemplates[i % closeTemplates.length];
+    const a = areas[(i + 2) % areas.length];
+    const daysAgo = (i * 2) % 25;
+    const sqm = +(t[2] + (i % 4) * 14.2).toFixed(1);
+    demo.push({
+      name: `${t[0]} ${i >= closeTemplates.length ? (i % 5 + 2) + '관' : ''}`.trim(),
+      status: '폐업',
+      isClosed: true,
+      openDate: fmt(720 + i * 30),
+      closeDate: fmt(daysAgo),
+      refDate: fmt(daysAgo),
+      addr: `${a[0]} ${210 + i * 11}, B1층`,
+      sqm,
+      pyeong: +(sqm / 3.3058).toFixed(1),
+      category: t[1],
+      phone: `02-60${i % 10}-${2000 + i * 29}`
+    });
+  }
+  rawRecords = demo;
+  setQuickDays(30);
+  showToast('⚡ 실전 샘플 데이터 60건(신규 36 · 폐업 24) 로드 완료!');
+}
+
+function clearAllData() {
+  rawRecords = [];
+  filteredRecords = [];
+  applyFilters();
+  showToast('데이터를 초기화했습니다.');
+}
+
+// ==================== FILTERING & RENDERING ====================
+function setMode(mode) {
+  currentMode = mode;
+  document.getElementById('pill-open').className = 'preset-pill' + (mode === 'open' ? ' active-open' : '');
+  document.getElementById('pill-close').className = 'preset-pill' + (mode === 'close' ? ' active-close' : '');
+  document.getElementById('pill-all').className = 'preset-pill' + (mode === 'all' ? ' active-all' : '');
+  applyFilters();
+}
+
+function setQuickDays(days) {
+  if (days === 0) {
+    document.getElementById('fStartDate').value = '';
+    document.getElementById('fEndDate').value = '';
+  } else {
+    const now = new Date();
+    const start = new Date(now.getTime() - days * 86400000);
+    document.getElementById('fStartDate').value = start.toISOString().slice(0, 10);
+    document.getElementById('fEndDate').value = now.toISOString().slice(0, 10);
+  }
+  applyFilters();
+}
+
+function applyFilters() {
+  const start = document.getElementById('fStartDate').value;
+  const end = document.getElementById('fEndDate').value;
+  const regions = document.getElementById('fRegion').value.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+  const keywords = document.getElementById('fKeyword').value.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+  const excludes = document.getElementById('fExclude').value.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+  const minPyeong = parseFloat(document.getElementById('fMinPyeong').value) || 0;
+  const sortMode = document.getElementById('fSort').value;
+
+  filteredRecords = rawRecords.filter(r => {
+    if (currentMode === 'open' && r.isClosed) return false;
+    if (currentMode === 'close' && !r.isClosed) return false;
+    if (start && r.refDate && r.refDate < start) return false;
+    if (end && r.refDate && r.refDate > end) return false;
+    if (minPyeong > 0 && r.pyeong < minPyeong) return false;
+
+    const addrLow = r.addr.toLowerCase();
+    const hay = `${r.name} ${r.category} ${r.addr}`.toLowerCase();
+
+    if (regions.length && !regions.some(rg => addrLow.includes(rg))) return false;
+    if (keywords.length && !keywords.some(kw => hay.includes(kw))) return false;
+    if (excludes.length && excludes.some(ex => hay.includes(ex))) return false;
+    return true;
+  });
+
+  if (sortMode === 'date_desc') {
+    filteredRecords.sort((a, b) => (b.refDate || '').localeCompare(a.refDate || ''));
+  } else if (sortMode === 'area_desc') {
+    filteredRecords.sort((a, b) => b.sqm - a.sqm);
+  } else if (sortMode === 'name_asc') {
+    filteredRecords.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+  }
+
+  updateKPIs();
+  renderHotspots();
+  renderTable();
+}
+
+function updateKPIs() {
+  const openCnt = filteredRecords.filter(r => !r.isClosed).length;
+  const closeCnt = filteredRecords.filter(r => r.isClosed).length;
+  const validAreas = filteredRecords.filter(r => r.sqm > 0);
+  const avgSqm = validAreas.length ? validAreas.reduce((s, r) => s + r.sqm, 0) / validAreas.length : 0;
+  const avgPyeong = avgSqm / 3.3058;
+
+  document.getElementById('kpiTotal').textContent = rawRecords.length.toLocaleString();
+  document.getElementById('kpiFiltered').textContent = filteredRecords.length.toLocaleString();
+  document.getElementById('kpiOpen').textContent = openCnt.toLocaleString();
+  document.getElementById('kpiClose').textContent = closeCnt.toLocaleString();
+  document.getElementById('kpiAvgArea').textContent = `${avgPyeong.toFixed(1)}평`;
+  document.getElementById('kpiAvgSqm').textContent = `${avgSqm.toFixed(1)} ㎡ 기준`;
+
+  const modeLabel = currentMode === 'open' ? '신규 개업' : currentMode === 'close' ? '폐업·휴업' : '전체';
+  document.getElementById('statusText').textContent =
+    rawRecords.length === 0
+      ? '대기 중 — CSV 파일을 업로드하거나 [실전 샘플 데이터]를 불러오세요.'
+      : `총 ${rawRecords.length.toLocaleString()}건 중 [${modeLabel}] 조건 일치 ${filteredRecords.length.toLocaleString()}건 추출됨`;
+}
+
+function renderHotspots() {
+  const el = document.getElementById('hotspots');
+  if (!filteredRecords.length) {
+    el.innerHTML = '<span class="subtext">추출된 데이터가 없습니다.</span>';
+    return;
+  }
+  const counts = {};
+  for (const r of filteredRecords) {
+    const parts = r.addr.split(/\s+/);
+    const key = parts.length >= 2 ? `${parts[0].replace(/(특별시|광역시|특별자치시|특별자치도)/g,'')} ${parts[1]}` : (parts[0] || '기타');
+    counts[key] = (counts[key] || 0) + 1;
+  }
+  const top = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 8);
+  el.innerHTML = top.map(([loc, cnt]) => {
+    const gu = loc.split(' ').pop();
+    return `<button class="hot-chip" onclick="document.getElementById('fRegion').value='${gu}'; applyFilters();">📍 ${escapeHtml(loc)} <strong style="color:#6ee7b7">${cnt}건</strong></button>`;
+  }).join('');
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function renderTable() {
+  const tbody = document.getElementById('tableBody');
+  if (!filteredRecords.length) {
+    tbody.innerHTML = '<tr><td colspan="10" style="text-align:center; padding:36px; color:var(--muted);">조건에 맞는 사업장이 없습니다. 필터를 조정해보세요.</td></tr>';
+    return;
+  }
+  const maxShow = 300;
+  const slice = filteredRecords.slice(0, maxShow);
+  tbody.innerHTML = slice.map((r, i) => {
+    const q = encodeURIComponent(`${r.name} ${r.addr.split(' ').slice(0, 3).join(' ')}`);
+    const naverUrl = `https://map.naver.com/p/search/${q}`;
+    const kakaoUrl = `https://map.kakao.com/?q=${q}`;
+    const badgeCls = r.isClosed ? 'badge-close' : 'badge-open';
+    return `<tr>
+      <td>${i + 1}</td>
+      <td><span class="badge ${badgeCls}">${escapeHtml(r.status)}</span></td>
+      <td><strong>${escapeHtml(r.name)}</strong></td>
+      <td>${escapeHtml(r.category)}</td>
+      <td>${escapeHtml(r.openDate || '-')}</td>
+      <td>${escapeHtml(r.closeDate || '-')}</td>
+      <td>${r.sqm > 0 ? `<strong>${r.pyeong}평</strong> <span style="color:var(--muted)">(${r.sqm}㎡)</span>` : '-'}</td>
+      <td>${escapeHtml(r.addr)}</td>
+      <td>${escapeHtml(r.phone || '-')}</td>
+      <td>
+        <a class="map-link" href="${naverUrl}" target="_blank" rel="noopener">네이버지도</a>
+        <a class="map-link" style="color:#fde047" href="${kakaoUrl}" target="_blank" rel="noopener">카카오맵</a>
+      </td>
+    </tr>`;
+  }).join('') + (filteredRecords.length > maxShow ? `<tr><td colspan="10" style="text-align:center; padding:14px; color:#6ee7b7;">화면에는 상위 ${maxShow}건만 표시됩니다. [엑셀(.xlsx) 다운로드] 시 전체 ${filteredRecords.length.toLocaleString()}건이 모두 저장됩니다!</td></tr>` : '');
+}
+
+// ==================== OPEN API FETCH ====================
+function saveApiConfig() {
+  localStorage.setItem('bizradar_apikey', document.getElementById('apiKey').value.trim());
+  localStorage.setItem('bizradar_apiurl', document.getElementById('apiUrl').value.trim());
+  showToast('💾 API 인증키가 현재 브라우저에 저장되었습니다.');
+}
+
+async function fetchOpenAPI() {
+  const key = document.getElementById('apiKey').value.trim();
+  const baseUrl = document.getElementById('apiUrl').value.trim();
+  const page = document.getElementById('apiPage').value || 1;
+  const rows = document.getElementById('apiRows').value || 200;
+  const extra = document.getElementById('apiExtra').value.trim();
+  const log = document.getElementById('apiLog');
+
+  if (!key || !baseUrl) {
+    log.textContent = '⚠️ 인증키와 API 엔드포인트 URL을 모두 입력해주세요.';
+    return;
+  }
+  const sep = baseUrl.includes('?') ? '&' : '?';
+  const encodedKey = key.includes('%') ? key : encodeURIComponent(key);
+  const fullUrl = `${baseUrl}${sep}serviceKey=${encodedKey}&pageNo=${page}&numOfRows=${rows}${extra ? '&' + extra : ''}`;
+  log.textContent = '⏳ 공공데이터포털 API 호출 중...';
+  try {
+    const res = await fetch(fullUrl);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const items = extractArrayFromJson(data);
+    if (!items.length) {
+      log.textContent = '⚠️ 응답은 성공했으나 리스트 데이터를 찾지 못했습니다. JSON 구조를 확인하거나 1번 탭 CSV 업로드를 이용해주세요.';
+      return;
+    }
+    const headers = Object.keys(items[0]);
+    const tableRows = [headers, ...items.map(it => headers.map(h => it[h] ?? ''))];
+    const mapped = mapKoreanColumns(tableRows);
+    rawRecords = rawRecords.concat(mapped);
+    log.textContent = `✅ ${mapped.length}건 API 데이터 로드 완료! [1. 파일 초고속 추출] 탭으로 이동해 필터링 및 엑셀 저장을 진행하세요.`;
+    applyFilters();
+    showToast(`✅ API ${mapped.length}건 불러오기 완료!`);
+  } catch (err) {
+    log.textContent = `❌ 호출 실패 (${err.message}). 공공데이터포털 일부 API는 브라우저 CORS 정책을 차단합니다. 이 경우 data.go.kr에서 업종별 CSV를 다운로드 후 [1번 탭]에 드래그하시면 100% 안정적으로 작동합니다.`;
+  }
+}
+
+function extractArrayFromJson(obj) {
+  if (Array.isArray(obj)) return obj;
+  if (obj && typeof obj === 'object') {
+    for (const v of Object.values(obj)) {
+      const found = extractArrayFromJson(v);
+      if (found && found.length && typeof found[0] === 'object') return found;
+    }
+  }
+  return [];
+}
+
+// ==================== EXPORTS (CSV + PURE-JS REAL .XLSX GENERATOR) ====================
+function getExportRows() {
+  const header = ['번호', '영업상태', '사업장명', '업태/업종', '인허가일자', '폐업일자', '면적(평)', '면적(㎡)', '소재지주소', '대표전화', '네이버지도_링크', '카카오맵_링크'];
+  const rows = [header];
+  filteredRecords.forEach((r, idx) => {
+    const q = encodeURIComponent(`${r.name} ${r.addr.split(' ').slice(0, 3).join(' ')}`);
+    rows.push([
+      idx + 1,
+      r.status,
+      r.name,
+      r.category,
+      r.openDate || '',
+      r.closeDate || '',
+      r.pyeong || 0,
+      r.sqm || 0,
+      r.addr,
+      r.phone || '',
+      `https://map.naver.com/p/search/${q}`,
+      `https://map.kakao.com/?q=${q}`
+    ]);
+  });
+  return rows;
+}
+
+function exportCSV() {
+  if (!filteredRecords.length) { showToast('⚠️ 먼저 데이터를 불러오세요!'); return; }
+  const rows = getExportRows();
+  const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  downloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), `BizRadar_KR_${new Date().toISOString().slice(0,10)}.csv`);
+  showToast(`📄 CSV 파일(${filteredRecords.length}건) 저장 완료!`);
+}
+
+function exportXLSX() {
+  const u = (window.STORE_LINKS && window.STORE_LINKS.bizRadarKmong) || "../index.html";
+  if (confirm("정식 무제한 로컬 버전(BizRadar KR PRO)에서 무제한 엑셀(.xlsx) 저장을 이용하실 수 있습니다. 구매 페이지로 이동할까요?")) {
+    window.open(u, "_blank");
+  }
+  return;
+}
+function _disabled_exportXLSX() {
+  if (!filteredRecords.length) { showToast('⚠️ 먼저 데이터를 불러오세요!'); return; }
+  const rows = getExportRows();
+  const xlsxBlob = buildMinimalXLSX(rows, '영업타겟DB');
+  downloadBlob(xlsxBlob, `BizRadar_KR_${new Date().toISOString().slice(0,10)}.xlsx`);
+  showToast(`📥 엑셀(.xlsx) 파일(${filteredRecords.length}건) 저장 완료!`);
+}
+
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// Zero-dependency pure-JS OpenXML (.xlsx) builder with STORE-mode ZIP & CRC32
+function buildMinimalXLSX(rows, sheetName) {
+  const xmlEsc = (s) => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const colLetter = (n) => {
+    let s = '';
+    while (n >= 0) { s = String.fromCharCode((n % 26) + 65) + s; n = Math.floor(n / 26) - 1; }
+    return s;
+  };
+
+  let sheetRows = '';
+  rows.forEach((row, rIdx) => {
+    let cells = '';
+    row.forEach((val, cIdx) => {
+      const ref = colLetter(cIdx) + (rIdx + 1);
+      const style = rIdx === 0 ? ' s="1"' : '';
+      if (typeof val === 'number' && !isNaN(val)) {
+        cells += `<c r="${ref}"${style}><v>${val}</v></c>`;
+      } else {
+        cells += `<c r="${ref}" t="inlineStr"${style}><is><t>${xmlEsc(val)}</t></is></c>`;
+      }
+    });
+    sheetRows += `<row r="${rIdx + 1}">${cells}</row>`;
+  });
+
+  const colWidths = [6, 12, 24, 20, 13, 13, 10, 10, 42, 16, 36, 36];
+  const colsXml = '<cols>' + colWidths.map((w, i) => `<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('') + '</cols>';
+
+  const files = {
+    '[Content_Types].xml': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,
+    '_rels/.rels': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
+    'xl/workbook.xml': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="${xmlEsc(sheetName)}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+    'xl/_rels/workbook.xml.rels': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`,
+    'xl/styles.xml': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="2"><font><sz val="10"/><name val="Malgun Gothic"/></font><font><b/><sz val="10"/><color rgb="FFFFFFFF"/><name val="Malgun Gothic"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF0F766E"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs></styleSheet>`,
+    'xl/worksheets/sheet1.xml': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${colsXml}<sheetData>${sheetRows}</sheetData></worksheet>`
+  };
+
+  return createZipBlob(files, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+
+function createZipBlob(fileMap, mimeType) {
+  const enc = new TextEncoder();
+  const crcTable = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    crcTable[i] = c >>> 0;
+  }
+  const crc32 = (bytes) => {
+    let c = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) c = crcTable[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  };
+
+  const parts = [];
+  const central = [];
+  let offset = 0;
+
+  for (const [name, content] of Object.entries(fileMap)) {
+    const nameBytes = enc.encode(name);
+    const dataBytes = enc.encode(content);
+    const crc = crc32(dataBytes);
+
+    const lh = new DataView(new ArrayBuffer(30));
+    lh.setUint32(0, 0x04034b50, true);
+    lh.setUint16(4, 20, true);
+    lh.setUint16(6, 0x0800, true); // UTF-8
+    lh.setUint16(8, 0, true);      // STORE
+    lh.setUint32(14, crc, true);
+    lh.setUint32(18, dataBytes.length, true);
+    lh.setUint32(22, dataBytes.length, true);
+    lh.setUint16(26, nameBytes.length, true);
+
+    parts.push(new Uint8Array(lh.buffer), nameBytes, dataBytes);
+
+    const ch = new DataView(new ArrayBuffer(46));
+    ch.setUint32(0, 0x02014b50, true);
+    ch.setUint16(4, 20, true);
+    ch.setUint16(6, 20, true);
+    ch.setUint16(8, 0x0800, true);
+    ch.setUint16(10, 0, true);
+    ch.setUint32(16, crc, true);
+    ch.setUint32(20, dataBytes.length, true);
+    ch.setUint32(24, dataBytes.length, true);
+    ch.setUint16(28, nameBytes.length, true);
+    ch.setUint32(42, offset, true);
+
+    central.push(new Uint8Array(ch.buffer), nameBytes);
+    offset += 30 + nameBytes.length + dataBytes.length;
+  }
+
+  const centralSize = central.reduce((s, a) => s + a.length, 0);
+  const eocd = new DataView(new ArrayBuffer(22));
+  eocd.setUint32(0, 0x06054b50, true);
+  eocd.setUint16(8, Object.keys(fileMap).length, true);
+  eocd.setUint16(10, Object.keys(fileMap).length, true);
+  eocd.setUint32(12, centralSize, true);
+  eocd.setUint32(16, offset, true);
+
+  return new Blob([...parts, ...central, new Uint8Array(eocd.buffer)], { type: mimeType });
+}
+</script>
+</body>
+</html>
