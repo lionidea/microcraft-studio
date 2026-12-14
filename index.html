@@ -3,19 +3,21 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>MicroCraft Studio — Indie Game Assets & Privacy-First Offline Tools</title>
-<meta name="description" content="Commercial pixel art RPG icon packs, 100% offline CSV/receipt cleaners, and zero-install B2B data utilities. Pay once, own forever." />
+<title>MicroCraft Studio — Indie Game Assets, Design Kits &amp; Free Micro-Apps</title>
+<meta name="description" content="128+ Commercial Pixel Art RPG Sprites, 100 Pure-DSP 8-Bit WAV SFX, 168+ Pure Vector Design Assets, 100% Offline Tools, and Free Viral Micro-Apps." />
 <script src="links.js"></script>
 <style>
   :root {
     --bg: #080d1a;
     --card: #111827;
+    --card2: #182235;
     --border: #263349;
     --text: #f8fafc;
     --muted: #94a3b8;
     --emerald: #10b981;
     --amber: #f59e0b;
     --sky: #38bdf8;
+    --pink: #f43f5e;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
@@ -24,21 +26,39 @@
     color: var(--text);
     line-height: 1.6;
   }
-  .hero {
-    max-width: 1180px; margin: 0 auto; padding: 64px 24px 36px; text-align: center;
-  }
+  .hero { max-width: 1200px; margin: 0 auto; padding: 56px 24px 28px; text-align: center; }
   .pill {
     display: inline-block; padding: 6px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
-    background: rgba(16,185,129,0.14); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); margin-bottom: 16px;
+    background: rgba(16,185,129,0.14); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); margin-bottom: 14px;
   }
-  .hero h1 { font-size: clamp(30px, 5vw, 48px); font-weight: 900; letter-spacing: -1px; line-height: 1.15; margin-bottom: 14px; }
-  .hero p { max-width: 680px; margin: 0 auto; color: var(--muted); font-size: 16.5px; }
+  .hero h1 { font-size: clamp(28px, 5vw, 48px); font-weight: 900; letter-spacing: -1px; line-height: 1.15; margin-bottom: 12px; }
+  .hero p { max-width: 720px; margin: 0 auto; color: var(--muted); font-size: 16px; }
+  .nav-pills { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 22px; }
+  .nav-pills a {
+    padding: 8px 16px; border-radius: 999px; background: var(--card); border: 1px solid var(--border);
+    color: #e2e8f0; text-decoration: none; font-size: 13px; font-weight: 700;
+  }
+  .nav-pills a:hover { border-color: var(--emerald); color: #6ee7b7; }
+
+  .section-head {
+    max-width: 1200px; margin: 36px auto 16px; padding: 0 24px;
+    display: flex; justify-content: space-between; align-items: end; flex-wrap: wrap; gap: 10px;
+  }
+  .section-head h2 { font-size: 24px; font-weight: 900; }
+  .section-head span { font-size: 13.5px; color: var(--muted); }
 
   .products {
-    max-width: 1180px; margin: 16px auto 80px; padding: 0 24px;
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px;
+    max-width: 1200px; margin: 0 auto 48px; padding: 0 24px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
   }
   @media (max-width: 980px) { .products { grid-template-columns: 1fr; } }
+
+  .apps-grid {
+    max-width: 1200px; margin: 0 auto 56px; padding: 0 24px;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+  }
+  @media (max-width: 1040px) { .apps-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 600px) { .apps-grid { grid-template-columns: 1fr; } }
 
   .card {
     background: var(--card); border: 1px solid var(--border); border-radius: 16px;
@@ -46,23 +66,24 @@
   }
   .card:hover { transform: translateY(-4px); border-color: #3f5273; }
   .thumb { width: 100%; aspect-ratio: 16/10; object-fit: cover; background: #0f172a; border-bottom: 1px solid var(--border); }
-  .card-body { padding: 20px; display: flex; flex-direction: column; flex: 1; }
-  .tag-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-  .tag { font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+  .card-body { padding: 18px; display: flex; flex-direction: column; flex: 1; }
+  .tag-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .tag { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px; }
   .t-amber { background: rgba(245,158,11,0.18); color: #fcd34d; }
   .t-emerald { background: rgba(16,185,129,0.18); color: #6ee7b7; }
   .t-sky { background: rgba(56,189,248,0.18); color: #7dd3fc; }
-  .price { font-size: 18px; font-weight: 900; color: #fff; }
-  .card h2 { font-size: 19px; font-weight: 800; margin-bottom: 8px; line-height: 1.3; }
-  .card p { font-size: 13.5px; color: var(--muted); margin-bottom: 14px; }
-  .bullets { list-style: none; font-size: 13px; color: #cbd5e1; margin-bottom: 18px; flex: 1; }
-  .bullets li { margin-bottom: 6px; padding-left: 18px; position: relative; }
+  .t-pink { background: rgba(244,63,94,0.18); color: #fda4af; }
+  .price { font-size: 17px; font-weight: 900; color: #fff; }
+  .card h3 { font-size: 17.5px; font-weight: 800; margin-bottom: 7px; line-height: 1.3; }
+  .card p { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+  .bullets { list-style: none; font-size: 12.5px; color: #cbd5e1; margin-bottom: 16px; flex: 1; }
+  .bullets li { margin-bottom: 5px; padding-left: 16px; position: relative; }
   .bullets li::before { content: "✓"; position: absolute; left: 0; color: var(--emerald); font-weight: 900; }
 
-  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
   .btn {
-    flex: 1; text-align: center; text-decoration: none; padding: 11px 14px; border-radius: 10px;
-    font-weight: 700; font-size: 13.5px; transition: 0.15s; border: 1px solid var(--border);
+    flex: 1; text-align: center; text-decoration: none; padding: 10px 12px; border-radius: 9px;
+    font-weight: 700; font-size: 13px; transition: 0.15s; border: 1px solid var(--border);
     background: #1e293b; color: #fff; cursor: pointer;
   }
   .btn:hover { background: #2b3b54; }
@@ -71,123 +92,240 @@
   .btn-amber { background: var(--amber); color: #1c1917; border-color: var(--amber); }
   .btn-amber:hover { background: #d97706; color: #fff; }
 
-  .showcase {
-    max-width: 1180px; margin: 0 auto 72px; padding: 0 24px;
+  .mini-app {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
   }
-  .showcase-box {
-    background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 28px;
-    display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: center;
-  }
-  @media (max-width: 860px) { .showcase-box { grid-template-columns: 1fr; } }
-  .showcase-box img { width: 100%; border-radius: 12px; border: 1px solid var(--border); }
-  footer {
-    border-top: 1px solid var(--border); text-align: center; padding: 28px 20px; color: var(--muted); font-size: 13px;
-  }
+  .mini-app:hover { border-color: var(--emerald); }
+  .mini-icon { font-size: 28px; }
+  .mini-app h3 { font-size: 16px; font-weight: 800; }
+  .mini-app p { font-size: 12.5px; color: var(--muted); }
+
+  .showcase { max-width: 1200px; margin: 0 auto 64px; padding: 0 24px; }
+  .showcase-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 860px) { .showcase-grid { grid-template-columns: 1fr; } }
+  .show-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; }
+  .show-card img { width: 100%; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 14px; }
+
+  footer { border-top: 1px solid var(--border); text-align: center; padding: 28px 20px; color: var(--muted); font-size: 13px; }
 </style>
 </head>
 <body>
 
 <section class="hero">
-  <span class="pill">⚡ Pay Once • Zero Subscriptions • Instant Download</span>
-  <h1>Sharp Digital Assets &amp; 100% Offline Micro-Tools</h1>
-  <p>Crafted for indie game developers, freelancers, and B2B teams who hate bloated monthly subscriptions. Try the live interactive browser demos below.</p>
+  <span class="pill">⚡ 10 Products Live • 100% Commercial License Safe • Zero Subscriptions</span>
+  <h1>MicroCraft Studio — Digital Assets, Offline Tools &amp; Fun Micro-Apps</h1>
+  <p>Pay-once indie game sprites, pure-math 8-bit sound effects, zero-copyright SVG design kits, 100% offline productivity tools, and free browser mini-apps.</p>
+  <div class="nav-pills">
+    <a href="#paid-packs">🛒 6 Commercial Packs</a>
+    <a href="#free-apps">🤪 4 Free Viral Micro-Apps</a>
+    <a href="#showcase">✨ 128-Sprite Pixel Showcase</a>
+    <a id="nav-tip" href="#" target="_blank">☕ Support / Tip Jar</a>
+  </div>
 </section>
 
+<!-- 6 PAID COMMERCIAL PRODUCTS -->
+<div id="paid-packs" class="section-head">
+  <h2>🛒 6 Commercial Digital Products (Pay Once, Own Forever)</h2>
+  <span>Zero third-party copyright • Instant digital download</span>
+</div>
+
 <section class="products">
-  <!-- PRODUCT 1 -->
+  <!-- 1: PIXEL VOL 1 -->
   <article class="card">
-    <img class="thumb" src="assets/pixel_cover.png" alt="Cozy Alchemy & Tavern 64 Pixel Art RPG Icons" />
+    <img class="thumb" src="assets/pixel_cover.png" alt="Cozy Alchemy & Tavern 64 Pixel Icons" />
     <div class="card-body">
-      <div class="tag-row">
-        <span class="tag t-amber">🎮 Game Assets • Global</span>
-        <span class="price">$4.99</span>
-      </div>
-      <h2>Cozy Alchemy &amp; Tavern — 64 RPG Pixel Icons</h2>
-      <p>64 cohesive 16-bit transparent pixel art icons (potions, tavern food, herbs, gems &amp; relics) ready for Godot, Unity &amp; RPG Maker.</p>
+      <div class="tag-row"><span class="tag t-amber">🎮 Game Assets Vol.1</span><span class="price">$4.99</span></div>
+      <h3>Cozy Alchemy &amp; Tavern — 64 RPG Icons</h3>
+      <p>Potions, tavern food, herbs, gems &amp; adventure relics in crisp 16-bit transparent PNGs.</p>
       <ul class="bullets">
-        <li>192 individual transparent PNGs (32px / 64px / 128px)</li>
-        <li>Aligned 8×8 master sprite sheets + JSON atlases</li>
-        <li>Full commercial license included</li>
+        <li>192 transparent PNGs (32px / 64px / 128px)</li>
+        <li>Aligned 8×8 sprite sheets + JSON atlases</li>
+        <li>Commercial game &amp; stream license</li>
       </ul>
       <div class="actions">
-        <a id="btn-pixel-itch" class="btn btn-amber" href="#showcase">Get on itch.io</a>
-        <a class="btn" href="#showcase">Preview All 64</a>
+        <a id="b-p1-itch" class="btn btn-amber" href="#showcase">itch.io</a>
+        <a id="b-p1-gum" class="btn" href="#showcase">Gumroad</a>
       </div>
     </div>
   </article>
 
-  <!-- PRODUCT 3 -->
+  <!-- 2: PIXEL VOL 2 -->
+  <article class="card">
+    <img class="thumb" src="assets/dungeon_cover.png" alt="Dark Dungeon Arsenal 64 Pixel Sprites" />
+    <div class="card-body">
+      <div class="tag-row"><span class="tag t-pink">⚔️ Game Assets Vol.2</span><span class="price">$4.99</span></div>
+      <h3>Dark Dungeon Arsenal — 64 Weapons &amp; Monsters</h3>
+      <p>Swords, shields, armor, cute dungeon slimes, mimic chest, goblin &amp; dungeon traps.</p>
+      <ul class="bullets">
+        <li>192 transparent PNGs (32px / 64px / 128px)</li>
+        <li>8×8 master sprite sheets + JSON atlases</li>
+        <li>Original generic fantasy — zero IP risk</li>
+      </ul>
+      <div class="actions">
+        <a id="b-p2-itch" class="btn btn-amber" href="#showcase">itch.io</a>
+        <a id="b-p2-gum" class="btn" href="#showcase">Gumroad</a>
+      </div>
+    </div>
+  </article>
+
+  <!-- 3: 100 8-BIT SFX -->
+  <article class="card">
+    <img class="thumb" src="assets/sfx_cover.png" alt="100 Retro 8-Bit Game SFX Pack" />
+    <div class="card-body">
+      <div class="tag-row"><span class="tag t-pink">🎵 Pure-DSP Audio</span><span class="price">$4.99</span></div>
+      <h3>100 Retro 8-Bit Chiptune Game SFX (.WAV)</h3>
+      <p>100% pure mathematical waveform synthesis — zero copyrighted samples, zero Content-ID flags.</p>
+      <ul class="bullets">
+        <li>10 categories × 10 variations (44.1kHz WAV)</li>
+        <li>Coins, jumps, lasers, hits, UI, fanfares</li>
+        <li>CC0-equivalent commercial license</li>
+      </ul>
+      <div class="actions">
+        <a class="btn btn-primary" href="apps/bubble-wrap-zen.html">🔊 Hear Live</a>
+        <a id="b-sfx-buy" class="btn btn-amber" href="#">Buy Pack</a>
+      </div>
+    </div>
+  </article>
+
+  <!-- 4: PUREVECTOR DESIGN KIT -->
+  <article class="card">
+    <img class="thumb" src="assets/design_kit_cover.png" alt="PureVector 168+ Design Mega Kit" />
+    <div class="card-body">
+      <div class="tag-row"><span class="tag t-sky">🎨 Pure-Code Design</span><span class="price">$7</span></div>
+      <h3>PureVector 168+ Design &amp; Wallpaper Mega Kit</h3>
+      <p>100% code-generated editable vectors &amp; HD mesh wallpapers. Zero AI, zero copyright risk.</p>
+      <ul class="bullets">
+        <li>60 UI SVG icons + 48 seamless SVG patterns</li>
+        <li>36 Desktop &amp; Mobile HD mesh wallpapers</li>
+        <li>24 SVG badges • Web &amp; Print-on-Demand OK</li>
+      </ul>
+      <div class="actions">
+        <a id="b-des-buy" class="btn btn-primary" href="#">Get on Gumroad ($7)</a>
+      </div>
+    </div>
+  </article>
+
+  <!-- 5: LOCALSHEET PRO -->
   <article class="card">
     <img class="thumb" src="assets/localsheet_cover.png" alt="LocalSheet Pro Offline CSV Cleaner" />
     <div class="card-body">
-      <div class="tag-row">
-        <span class="tag t-emerald">🔒 Privacy Tool • Global</span>
-        <span class="price">$9</span>
-      </div>
-      <h2>LocalSheet Pro — 100% Offline CSV &amp; Receipt Cleaner</h2>
-      <p>Clean messy Stripe, PayPal, Wise &amp; bank CSVs or pasted receipts into a 2-sheet tax-ready Excel file — with zero cloud upload.</p>
+      <div class="tag-row"><span class="tag t-emerald">🔒 Privacy Tool • Global</span><span class="price">$9</span></div>
+      <h3>LocalSheet Pro — 100% Offline CSV Cleaner</h3>
+      <p>Merge Stripe, PayPal, Wise &amp; bank CSVs or pasted receipts into 2-sheet tax-ready Excel offline.</p>
       <ul class="bullets">
-        <li>Auto-normalizes US/EU dates &amp; currencies</li>
-        <li>Instant duplicate transaction catcher</li>
-        <li>2-sheet Tax Summary .xlsx export (offline)</li>
+        <li>Zero cloud upload — works with Wi-Fi off</li>
+        <li>Auto US/EU date &amp; currency normalization</li>
+        <li>Duplicate catcher + 2-sheet .xlsx export</li>
       </ul>
       <div class="actions">
-        <a class="btn btn-primary" href="demos/localsheet-demo.html">▶ Try Live Demo</a>
-        <a id="btn-ls-buy" class="btn" href="#">Buy Offline ($9)</a>
+        <a class="btn btn-primary" href="demos/localsheet-demo.html">▶ Live Demo</a>
+        <a id="b-ls-buy" class="btn" href="#">Buy ($9)</a>
       </div>
     </div>
   </article>
 
-  <!-- PRODUCT 2 -->
+  <!-- 6: BIZRADAR KR -->
   <article class="card">
-    <img class="thumb" src="assets/kmong_thumbnail.png" alt="BizRadar KR 전국 신규 폐업 인허가 B2B 영업 DB 추출기" />
+    <img class="thumb" src="assets/kmong_thumbnail.png" alt="BizRadar KR 전국 신규 폐업 인허가 추출기" />
     <div class="card-body">
-      <div class="tag-row">
-        <span class="tag t-sky">🇰🇷 B2B 영업 툴 • Korea</span>
-        <span class="price">₩39,000</span>
-      </div>
-      <h2>BizRadar KR — 전국 신규·폐업 인허가 B2B DB 추출기</h2>
-      <p>공공데이터포털 일별 인허가 파일에서 최근 신규 개업·폐업 매장을 평수/지역별로 필터링해 네이버지도 링크 포함 엑셀로 추출.</p>
+      <div class="tag-row"><span class="tag t-sky">🇰🇷 B2B Tool • Korea</span><span class="price">₩39,000</span></div>
+      <h3>BizRadar KR — 전국 신규·폐업 인허가 추출기</h3>
+      <p>공공데이터포털 일별 파일에서 신규 개업·폐업 매장을 평수/지역별로 필터링해 엑셀 추출.</p>
       <ul class="bullets">
-        <li>설치 불필요 (Windows/Mac 브라우저 즉시 실행)</li>
-        <li>EUC-KR/UTF-8 자동 인식 · 신규/폐업 원클릭 필터</li>
-        <li>네이버/카카오 지도 링크 + 스타일 엑셀(.xlsx)</li>
+        <li>설치 불필요 (Windows/Mac 브라우저 실행)</li>
+        <li>EUC-KR/UTF-8 자동 복구 · 평수 자동 환산</li>
+        <li>네이버/카카오 지도 링크 + .xlsx 저장</li>
       </ul>
       <div class="actions">
-        <a class="btn btn-primary" href="demos/bizradar-demo.html">▶ 무료 체험하기</a>
-        <a id="btn-biz-buy" class="btn" href="#">크몽 구매하기</a>
+        <a class="btn btn-primary" href="demos/bizradar-demo.html">▶ 무료 체험</a>
+        <a id="b-biz-buy" class="btn" href="#">크몽 구매</a>
       </div>
     </div>
   </article>
 </section>
 
-<section id="showcase" class="showcase">
-  <div class="showcase-box">
-    <img src="assets/preview_all_64_icons_grid.png" alt="All 64 Cozy Alchemy & Tavern Transparent Pixel Art Icons" />
+<!-- 4 FREE VIRAL / USELESS / UTILITY BROWSER APPS -->
+<div id="free-apps" class="section-head">
+  <h2>🤪 4 Free Viral, Silly &amp; Handy Browser Micro-Apps</h2>
+  <span>100% Free • Runs in browser • Share with friends!</span>
+</div>
+
+<section class="apps-grid">
+  <div class="mini-app">
     <div>
-      <span class="pill" style="background:rgba(245,158,11,0.14); color:#fcd34d; border-color:rgba(245,158,11,0.35);">✨ Full 64-Icon Preview</span>
-      <h2 style="font-size:26px; font-weight:900; margin-bottom:12px;">Every Single Icon Included — Crisp Alpha, Zero Halo</h2>
-      <p style="color:var(--muted); margin-bottom:16px;">Inspect all 64 hand-curated retro RPG icons across 4 complete sets: <strong>Potions &amp; Elixirs</strong>, <strong>Tavern Food &amp; Bakery</strong>, <strong>Herbs, Gems &amp; Materials</strong>, and <strong>Relics, Keys &amp; Adventure Loot</strong>.</p>
-      <p style="color:#cbd5e1; font-size:14px; margin-bottom:20px;">Delivered as crisp transparent PNGs in <code>32×32</code>, <code>64×64</code>, and <code>128×128</code>, plus ready-to-import master sprite sheets and JSON atlases for Godot, Unity, Phaser, and RPG Maker.</p>
-      <div class="actions">
-        <a id="btn-pixel-itch-2" class="btn btn-amber" href="#">Download Pack on itch.io ($4.99)</a>
-        <a id="btn-pixel-gumroad" class="btn" href="#">Get on Gumroad</a>
-      </div>
+      <div class="mini-icon">🚨</div>
+      <h3 style="margin-top:8px;">Boss Panic &amp; Fake Busy Screen</h3>
+      <p>월급루팡 필수품! 무한 73% 업데이트, AI 딥러닝 학습 콘솔, Q4 재무시트, 아무 키나 쳐도 코딩되는 시뮬레이터.</p>
+    </div>
+    <a class="btn btn-primary" href="apps/panic-boss-screen.html">▶ 바로 실행 (무료)</a>
+  </div>
+
+  <div class="mini-app">
+    <div>
+      <div class="mini-icon">🫧</div>
+      <h3 style="margin-top:8px;">Infinite Bubble Wrap &amp; 8-Bit SFX</h3>
+      <p>실시간 Web Audio 합성 무한 뽁뽁이 &amp; 기계식 키보드 ASMR + 8비트 게임 효과음 라이브 사운드보드.</p>
+    </div>
+    <a class="btn btn-primary" href="apps/bubble-wrap-zen.html">▶ 뽁뽁이 터뜨리기</a>
+  </div>
+
+  <div class="mini-app">
+    <div>
+      <div class="mini-icon">🎡</div>
+      <h3 style="margin-top:8px;">Chaos Wheel &amp; Excuse Generator</h3>
+      <p>오늘 점심·야식 결정장애 룰렛 + 회식·회의·급약속을 상처 없이 거절하는 한/영 매너 멘트 생성기.</p>
+    </div>
+    <a class="btn btn-primary" href="apps/chaos-wheel-excuses.html">▶ 룰렛 돌리기</a>
+  </div>
+
+  <div class="mini-app">
+    <div>
+      <div class="mini-icon">🎨</div>
+      <h3 style="margin-top:8px;">TinySprite Pixel &amp; Favicon Maker</h3>
+      <p>설치 없이 브라우저에서 16×16 / 32×32 픽셀아트와 파비콘을 그리고 투명 PNG로 즉시 다운로드!</p>
+    </div>
+    <a class="btn btn-primary" href="apps/pixel-sprite-maker.html">▶ 픽셀 그리기</a>
+  </div>
+</section>
+
+<!-- 128 PIXEL ART SHOWCASE -->
+<section id="showcase" class="showcase">
+  <div class="section-head" style="padding:0; margin-bottom:16px;">
+    <h2>✨ Full 128-Sprite Pixel Art Preview (Vol.1 + Vol.2)</h2>
+    <span>Crisp transparent alpha — zero halo</span>
+  </div>
+  <div class="showcase-grid">
+    <div class="show-card">
+      <img src="assets/preview_all_64_icons_grid.png" alt="Cozy Alchemy 64 Icons Grid" />
+      <h3 style="margin-bottom:6px;">Vol.1 — Cozy Alchemy &amp; Tavern (64 Icons)</h3>
+      <p style="font-size:13px; color:var(--muted);">16 Potions · 16 Tavern Food · 16 Herbs &amp; Gems · 16 Relics &amp; Keys</p>
+    </div>
+    <div class="show-card">
+      <img src="assets/preview_all_64_dungeon_grid.png" alt="Dark Dungeon Arsenal 64 Sprites Grid" />
+      <h3 style="margin-bottom:6px;">Vol.2 — Dark Dungeon Arsenal (64 Sprites)</h3>
+      <p style="font-size:13px; color:var(--muted);">16 Weapons · 16 Shields &amp; Armor · 16 Monsters · 16 Dungeon Props</p>
     </div>
   </div>
 </section>
 
 <footer>
-  © 2026 MicroCraft Studio • 100% Client-Side Demos • Zero Tracking
+  © 2026 MicroCraft Studio • 100% Original Code &amp; Assets • Zero Tracking • <a id="ft-tip" href="#" style="color:#6ee7b7;">Buy us a coffee ☕</a>
 </footer>
 
 <script>
   const L = window.STORE_LINKS || {};
-  document.getElementById('btn-pixel-itch').href = L.pixelPackItch || '#';
-  document.getElementById('btn-pixel-itch-2').href = L.pixelPackItch || '#';
-  document.getElementById('btn-pixel-gumroad').href = L.pixelPackGumroad || '#';
-  document.getElementById('btn-ls-buy').href = L.localSheetGumroad || '#';
-  document.getElementById('btn-biz-buy').href = L.bizRadarKmong || '#';
+  const set = (id, url) => { const el = document.getElementById(id); if (el && url) el.href = url; };
+  set('b-p1-itch', L.pixelPackItch);
+  set('b-p1-gum', L.pixelPackGumroad);
+  set('b-p2-itch', L.dungeonPackItch);
+  set('b-p2-gum', L.dungeonPackGumroad);
+  set('b-sfx-buy', L.sfxPackItch || L.sfxPackGumroad);
+  set('b-des-buy', L.designKitGumroad);
+  set('b-ls-buy', L.localSheetGumroad);
+  set('b-biz-buy', L.bizRadarKmong);
+  set('nav-tip', L.tipJar);
+  set('ft-tip', L.tipJar);
 </script>
 </body>
 </html>

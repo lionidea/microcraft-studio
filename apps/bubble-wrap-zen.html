@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PopZen &amp; 8-Bit Soundboard — 무한 뽁뽁이 ASMR &amp; 레트로 효과음 체험</title>
+<script src="../links.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Segoe UI", sans-serif; background: #0b1120; color: #f8fafc; min-height: 100vh; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 28px 20px 60px; }
+  .nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .nav a { color: #6ee7b7; text-decoration: none; font-weight: 700; font-size: 13.5px; }
+  h1 { font-size: 30px; font-weight: 900; margin-bottom: 6px; }
+  .sub { color: #94a3b8; font-size: 14.5px; margin-bottom: 20px; }
+  .stats { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; align-items: center; }
+  .stat { background: #111827; border: 1px solid #263349; padding: 10px 16px; border-radius: 10px; font-size: 13.5px; }
+  .stat strong { color: #6ee7b7; font-size: 18px; margin-left: 6px; }
+  .btn { padding: 9px 14px; border-radius: 9px; border: 1px solid #334155; background: #1e293b; color: #fff; font-weight: 700; cursor: pointer; font-size: 13px; text-decoration: none; }
+  .btn-primary { background: #10b981; color: #022c22; border-color: #10b981; }
+  .btn-amber { background: #f59e0b; color: #1c1917; border-color: #f59e0b; }
+
+  .bubble-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); gap: 10px;
+    background: #111827; border: 1px solid #263349; border-radius: 16px; padding: 18px; margin-bottom: 28px;
+  }
+  .bubble {
+    aspect-ratio: 1; border-radius: 50%; cursor: pointer; user-select: none;
+    background: radial-gradient(circle at 32% 30%, rgba(255,255,255,0.65), rgba(56,189,248,0.38) 45%, rgba(16,185,129,0.22));
+    border: 2px solid rgba(125,211,252,0.55);
+    box-shadow: inset -4px -5px 10px rgba(0,0,0,0.35), 0 4px 10px rgba(0,0,0,0.3);
+    transition: transform 0.08s;
+  }
+  .bubble:active { transform: scale(0.84); }
+  .bubble.popped {
+    background: rgba(30,41,59,0.55); border-color: #1e293b; box-shadow: inset 0 2px 6px rgba(0,0,0,0.6); transform: scale(0.92);
+  }
+
+  .sfx-box { background: #111827; border: 1px solid #263349; border-radius: 16px; padding: 22px; }
+  .sfx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 14px 0 18px; }
+  .sfx-btn {
+    padding: 13px 10px; border-radius: 10px; border: 1px solid #334155; background: #1e293b;
+    color: #f8fafc; font-weight: 700; font-size: 13px; cursor: pointer; transition: 0.12s;
+  }
+  .sfx-btn:hover { border-color: #f59e0b; background: #273549; transform: translateY(-2px); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="../index.html">← MicroCraft Studio 홈</a>
+    <span style="font-size:12px; color:#94a3b8;">100% Web Audio 실시간 합성 • 저작권 0%</span>
+  </div>
+  <h1>🫧 무한 뽁뽁이 &amp; 8비트 효과음 사운드보드</h1>
+  <p class="sub">스트레스 받을 때 아무 생각 없이 뽁뽁이를 터뜨리세요. 전부 터뜨리면 새 시트가 자동 리필됩니다! (소리 켜고 클릭!)</p>
+
+  <div class="stats">
+    <div class="stat">터뜨린 뽁뽁이<strong id="popCount">0</strong></div>
+    <div class="stat">리필 횟수<strong id="sheetCount">1</strong></div>
+    <select id="soundMode" class="btn">
+      <option value="bubble">🫧 뽁뽁이 팝 (Bubble Pop)</option>
+      <option value="mech">⌨️ 기계식 키보드 청축/도각 (Thock)</option>
+      <option value="coin">🪙 8비트 코인 사운드</option>
+    </select>
+    <button class="btn btn-primary" onclick="resetBubbles()">🔄 새 뽁뽁이 시트 리필</button>
+  </div>
+
+  <div id="grid" class="bubble-grid"></div>
+
+  <div class="sfx-box">
+    <h2 style="font-size:19px; margin-bottom:6px;">🎮 100 Retro 8-Bit Game SFX Pack — 실시간 무료 미리듣기</h2>
+    <p style="font-size:13.5px; color:#94a3b8;">순수 수학 DSP 파형으로 합성해 저작권/유튜브 Content-ID 걱정이 전혀 없는 100종 8비트 게임 효과음 팩의 일부를 지금 들어보세요!</p>
+    <div class="sfx-grid">
+      <button class="sfx-btn" onclick="playSfx('coin')">🪙 Coin Pickup</button>
+      <button class="sfx-btn" onclick="playSfx('jump')">⬆️ Retro Jump</button>
+      <button class="sfx-btn" onclick="playSfx('laser')">⚡ Laser Pew</button>
+      <button class="sfx-btn" onclick="playSfx('explode')">💥 8-Bit Explosion</button>
+      <button class="sfx-btn" onclick="playSfx('powerup')">🌟 Level Up</button>
+      <button class="sfx-btn" onclick="playSfx('hurt')">💢 Damage Hit</button>
+      <button class="sfx-btn" onclick="playSfx('click')">🖱️ UI Click</button>
+      <button class="sfx-btn" onclick="playSfx('alarm')">🚨 Boss Alarm</button>
+      <button class="sfx-btn" onclick="playSfx('fanfare')">🏆 Victory Fanfare</button>
+    </div>
+    <a id="sfxBuy" class="btn btn-amber" href="../index.html" target="_blank">🎵 100종 WAV 전체 팩 다운로드 ($4.99 • 상업용 CC0)</a>
+  </div>
+</div>
+
+<script>
+let ctx = null;
+function getCtx() {
+  if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+  if (ctx.state === 'suspended') ctx.resume();
+  return ctx;
+}
+
+let popped = 0, sheets = 1, remaining = 60;
+
+function resetBubbles() {
+  const g = document.getElementById('grid');
+  g.innerHTML = '';
+  remaining = 60;
+  for (let i = 0; i < 60; i++) {
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    b.onclick = () => {
+      if (b.classList.contains('popped')) return;
+      b.classList.add('popped');
+      popped++; remaining--;
+      document.getElementById('popCount').textContent = popped.toLocaleString();
+      const mode = document.getElementById('soundMode').value;
+      if (mode === 'bubble') playPop();
+      else if (mode === 'mech') playMech();
+      else playSfx('coin');
+      if (remaining <= 0) {
+        sheets++;
+        document.getElementById('sheetCount').textContent = sheets;
+        setTimeout(() => { playSfx('powerup'); resetBubbles(); }, 250);
+      }
+    };
+    g.appendChild(b);
+  }
+}
+
+function playPop() {
+  const c = getCtx(), now = c.currentTime;
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = 'sine';
+  const base = 320 + Math.random() * 140;
+  o.frequency.setValueAtTime(base, now);
+  o.frequency.exponentialRampToValueAtTime(base * 2.4, now + 0.045);
+  g.gain.setValueAtTime(0.35, now);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+  o.connect(g).connect(c.destination);
+  o.start(now); o.stop(now + 0.07);
+}
+
+function playMech() {
+  const c = getCtx(), now = c.currentTime;
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = 'triangle';
+  o.frequency.setValueAtTime(190 + Math.random()*35, now);
+  o.frequency.exponentialRampToValueAtTime(55, now + 0.04);
+  g.gain.setValueAtTime(0.45, now);
+  g.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+  o.connect(g).connect(c.destination);
+  o.start(now); o.stop(now + 0.05);
+}
+
+function playSfx(kind) {
+  const c = getCtx(), now = c.currentTime;
+  const o = c.createOscillator(), g = c.createGain();
+  if (kind === 'coin') {
+    o.type = 'square';
+    o.frequency.setValueAtTime(987, now);
+    o.frequency.setValueAtTime(1318, now + 0.07);
+    g.gain.setValueAtTime(0.22, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+    o.connect(g).connect(c.destination); o.start(now); o.stop(now + 0.26);
+  } else if (kind === 'jump') {
+    o.type = 'square';
+    o.frequency.setValueAtTime(180, now); o.frequency.exponentialRampToValueAtTime(640, now + 0.16);
+    g.gain.setValueAtTime(0.22, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+    o.connect(g).connect(c.destination); o.start(now); o.stop(now + 0.19);
+  } else if (kind === 'laser') {
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(1400, now); o.frequency.exponentialRampToValueAtTime(140, now + 0.2);
+    g.gain.setValueAtTime(0.22, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+    o.connect(g).connect(c.destination); o.start(now); o.stop(now + 0.23);
+  } else if (kind === 'explode') {
+    const buf = c.createBuffer(1, c.sampleRate * 0.35, c.sampleRate);
+    const d = buf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2);
+    const src = c.createBufferSource(); src.buffer = buf;
+    g.gain.setValueAtTime(0.35, now);
+    src.connect(g).connect(c.destination); src.start(now);
+  } else if (kind === 'powerup') {
+    o.type = 'square';
+    [440,554,659,880,1108].forEach((f, i) => o.frequency.setValueAtTime(f, now + i * 0.065));
+    g.gain.setValueAtTime(0.2, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+    o.connect(g).connect(c.destination); o.start(now); o.stop(now + 0.44);
+  } else if (kind === 'hurt') {
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(320, now); o.frequency.linearRampToValueAtTime(75, now + 0.15);
+    g.gain.setValueAtTime(0.28, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+    o.connect(g).connect(c.destination); o.start(now); o.stop(now + 0.19);
+  } else if (kind === 'click') {
+    o.type = 'triangle';
+    o.frequency.setValueAtTime(780, now); o.frequency.exponentialRampToValueAtTime(420, now + 0.04);
+    g.gain.setValueAtTime(0.25, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+    o.connect(g).connect(c.destination); o.start(now); o.stop(now + 0.06);
+  } else if (kind === 'alarm') {
+    o.type = 'square';
+    [880,520,880,520].forEach((f,i)=> o.frequency.setValueAtTime(f, now + i * 0.1));
+    g.gain.setValueAtTime(0.2, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+    o.connect(g).connect(c.destination); o.start(now); o.stop(now + 0.44);
+  } else if (kind === 'fanfare') {
+    o.type = 'square';
+    [523,659,784,1046,784,1046].forEach((f,i)=> o.frequency.setValueAtTime(f, now + i * 0.095));
+    g.gain.setValueAtTime(0.2, now); g.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+    o.connect(g).connect(c.destination); o.start(now); o.stop(now + 0.68);
+  }
+}
+
+resetBubbles();
+if (window.STORE_LINKS) {
+  document.getElementById('sfxBuy').href = window.STORE_LINKS.sfxPackItch || window.STORE_LINKS.sfxPackGumroad || '../index.html';
+}
+</script>
+</body>
+</html>

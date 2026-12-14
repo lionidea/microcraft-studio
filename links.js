@@ -1,8 +1,14 @@
-// 🔗 판매 플랫폼에 업로드한 뒤, 아래 3개 URL만 실제 링크로 바꿔 넣으세요!
-// (또는 링크를 알려주시면 제가 5초 만에 자동 업데이트해서 재배포해 드립니다.)
+// 🔗 판매 플랫폼(itch.io / Gumroad / 크몽 / Ko-fi·BuyMeACoffee)에 업로드 후
+// 아래 링크만 실제 주소로 교체하면 모든 구매·후원 버튼이 즉시 연결됩니다!
 window.STORE_LINKS = {
-  pixelPackItch: "https://itch.io/",       // 상품 1: itch.io 판매 링크 입력
-  pixelPackGumroad: "https://gumroad.com/", // 상품 1: Gumroad 판매 링크 입력
-  bizRadarKmong: "https://kmong.com/",     // 상품 2: 크몽 판매 링크 입력
-  localSheetGumroad: "https://gumroad.com/" // 상품 3: Gumroad 판매 링크 입력
+  pixelPackItch: "https://itch.io/",          // 상품 1: Cozy Alchemy 64 Icons (itch.io)
+  pixelPackGumroad: "https://gumroad.com/",   // 상품 1: Cozy Alchemy 64 Icons (Gumroad)
+  dungeonPackItch: "https://itch.io/",        // 상품 2: Dark Dungeon Arsenal 64 (itch.io)
+  dungeonPackGumroad: "https://gumroad.com/", // 상품 2: Dark Dungeon Arsenal 64 (Gumroad)
+  sfxPackItch: "https://itch.io/",            // 상품 3: 100 Retro 8-Bit SFX (itch.io)
+  sfxPackGumroad: "https://gumroad.com/",     // 상품 3: 100 Retro 8-Bit SFX (Gumroad)
+  designKitGumroad: "https://gumroad.com/",   // 상품 4: PureVector 168+ Design Kit
+  localSheetGumroad: "https://gumroad.com/",  // 상품 5: LocalSheet Pro ($9)
+  bizRadarKmong: "https://kmong.com/",        // 상품 6: BizRadar KR (크몽)
+  tipJar: "https://buymeacoffee.com/"         // 바이럴 무료 앱 커피 후원 링크 (BuyMeACoffee / Ko-fi)
 };

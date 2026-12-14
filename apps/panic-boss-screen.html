@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PanicScreen — Boss-Coming Fake Busy Simulator (월급루팡 위장 스크린)</title>
+<script src="../links.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Pretendard", sans-serif; background: #090e1a; color: #f8fafc; min-height: 100vh; }
+  .launcher { max-width: 980px; margin: 0 auto; padding: 36px 22px; }
+  .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 10px; }
+  .top a { color: #6ee7b7; text-decoration: none; font-weight: 700; font-size: 13.5px; }
+  h1 { font-size: 32px; font-weight: 900; margin-bottom: 8px; }
+  .sub { color: #94a3b8; margin-bottom: 24px; font-size: 15px; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+  .mode-card {
+    background: #111827; border: 1px solid #263349; border-radius: 14px; padding: 22px; cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s;
+  }
+  .mode-card:hover { transform: translateY(-3px); border-color: #10b981; }
+  .mode-card h2 { font-size: 18px; margin-bottom: 6px; }
+  .mode-card p { font-size: 13.5px; color: #94a3b8; margin-bottom: 14px; }
+  .pill { display: inline-block; font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: rgba(16,185,129,0.16); color: #6ee7b7; }
+  .tip-box {
+    margin-top: 28px; background: #111827; border: 1px solid #263349; border-radius: 14px; padding: 18px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+  }
+  .btn { padding: 9px 16px; border-radius: 8px; background: #10b981; color: #022c22; font-weight: 800; text-decoration: none; font-size: 13px; border: none; cursor: pointer; }
+
+  /* FULLSCREEN OVERLAYS */
+  .fs-layer { position: fixed; inset: 0; display: none; z-index: 9999; overflow: hidden; }
+  .fs-layer.active { display: flex; }
+  .exit-hint {
+    position: fixed; bottom: 10px; right: 14px; font-size: 11px; opacity: 0.25; cursor: pointer; z-index: 10000;
+    background: rgba(0,0,0,0.4); color: #fff; padding: 4px 8px; border-radius: 4px;
+  }
+  .exit-hint:hover { opacity: 0.9; }
+
+  /* 1. System Update */
+  #fs-update {
+    background: #0b5ed7; color: #fff; flex-direction: column; justify-content: center; align-items: center; text-align: center;
+  }
+  .spinner {
+    width: 48px; height: 48px; border: 4px solid rgba(255,255,255,0.25); border-top-color: #fff;
+    border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 24px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* 2. AI Neural Training Terminal */
+  #fs-terminal {
+    background: #05080f; color: #4ade80; font-family: Consolas, "Courier New", monospace;
+    padding: 24px; flex-direction: column; font-size: 13.5px; line-height: 1.55;
+  }
+
+  /* 3. Fake Corporate Spreadsheet */
+  #fs-sheet {
+    background: #f8fafc; color: #0f172a; flex-direction: column;
+  }
+  .sheet-bar { background: #1e293b; color: #fff; padding: 10px 18px; font-size: 13px; display: flex; justify-content: space-between; }
+  .sheet-grid { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .sheet-grid th, .sheet-grid td { border: 1px solid #cbd5e1; padding: 7px 10px; text-align: right; }
+  .sheet-grid th { background: #e2e8f0; text-align: center; font-weight: 700; }
+  .sheet-grid td:first-child, .sheet-grid td:nth-child(2) { text-align: left; }
+
+  /* 4. Fake Hacker / DevOps Build */
+  #fs-build {
+    background: #0d1117; color: #c9d1d9; font-family: Consolas, monospace; padding: 20px; flex-direction: column; font-size: 13px;
+  }
+</style>
+</head>
+<body>
+
+<div class="launcher">
+  <div class="top">
+    <a href="../index.html">← MicroCraft Studio 홈</a>
+    <span class="pill">100% 무료 바이럴 웹앱 • ESC 또는 더블클릭으로 해제</span>
+  </div>
+  <h1>🚨 보스 패닉 &amp; 초고속 업무위장 스크린</h1>
+  <p class="sub">상사나 팀장이 갑자기 뒤로 다가올 때 원클릭으로 풀스크린 업무 위장! (상표권 없는 100% 자체 제작 제네릭 UI)</p>
+
+  <div class="grid">
+    <div class="mode-card" onclick="launch('update')">
+      <span class="pill">클래식 최강</span>
+      <h2 style="margin-top:10px;">🔄 시스템 업데이트 중 (무한 73%)</h2>
+      <p>아무것도 못 건드리게 만드는 전설의 파란 업데이트 화면. 퍼센트가 절묘하게 아주 천천히 올라갑니다.</p>
+      <button class="btn">▶ 풀스크린 즉시 실행</button>
+    </div>
+
+    <div class="mode-card" onclick="launch('terminal')">
+      <span class="pill">개발자 / AI 연구원</span>
+      <h2 style="margin-top:10px;">🤖 딥러닝 모델 학습 콘솔</h2>
+      <p>실시간 Epoch, Loss, GPU 메모리, 텐서 로그가 쉴 새 없이 올라가며 엄청난 고급 업무 중인 것처럼 보입니다.</p>
+      <button class="btn">▶ 풀스크린 즉시 실행</button>
+    </div>
+
+    <div class="mode-card" onclick="launch('sheet')">
+      <span class="pill">직장인 / 기획·재무</span>
+      <h2 style="margin-top:10px;">📊 Q4 실시간 재무·KPI 분석 시트</h2>
+      <p>복잡한 분기별 매출·영업이익·YoY 성장률 표가 실시간으로 미세하게 재계산되는 척합니다.</p>
+      <button class="btn">▶ 풀스크린 즉시 실행</button>
+    </div>
+
+    <div class="mode-card" onclick="launch('build')">
+      <span class="pill">타자 치면 코드 자동생성</span>
+      <h2 style="margin-top:10px;">⌨️ 아무 키나 쳐도 천재 코더 시뮬레이터</h2>
+      <p>키보드로 아무 글자나 막 두드리면 프로덕션 분산 시스템 코드가 실시간으로 타이핑됩니다!</p>
+      <button class="btn">▶ 풀스크린 즉시 실행</button>
+    </div>
+  </div>
+
+  <div class="tip-box">
+    <div>
+      <strong>☕ 이 쓸모없는 앱이 오늘 월급을 지켜줬나요?</strong>
+      <div style="font-size:13px; color:#94a3b8;">더 실용적인 100% 오프라인 CSV 정리 툴 &amp; 픽셀아트 에셋팩도 구경해 보세요!</div>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <a class="btn" href="../index.html">스토어 구경하기</a>
+      <a id="tipLink" class="btn" style="background:#f59e0b; color:#1c1917;" href="#" target="_blank">☕ 커피 후원하기</a>
+    </div>
+  </div>
+</div>
+
+<!-- FULLSCREEN LAYERS -->
+<div id="fs-update" class="fs-layer" ondblclick="exitAll()">
+  <div class="spinner"></div>
+  <div style="font-size:26px; font-weight:400; margin-bottom:10px;">Working on system updates <span id="updPct">73</span>%</div>
+  <div style="font-size:18px; opacity:0.9;">Don't turn off your computer. This may take a while.</div>
+  <div style="font-size:14px; opacity:0.65; margin-top:42px;">Your system will restart automatically when finished.</div>
+</div>
+
+<div id="fs-terminal" class="fs-layer" ondblclick="exitAll()">
+  <div style="color:#38bdf8; margin-bottom:10px;">[CLUSTER-04] Distributed Transformer Training Pipeline v4.2 — CUDA 13.1 — 8x TensorCore</div>
+  <div id="termLog" style="white-space:pre-wrap; overflow:hidden; flex:1;"></div>
+</div>
+
+<div id="fs-sheet" class="fs-layer" ondblclick="exitAll()">
+  <div class="sheet-bar">
+    <span><strong>Q4_2026_Regional_Forecast_v12_FINAL.xlsx</strong> — Auto-Recalculating Models</span>
+    <span style="color:#6ee7b7;">● Synced • 14,820 Formulas Active</span>
+  </div>
+  <div style="overflow:auto; flex:1; padding:12px;">
+    <table class="sheet-grid" id="fakeTable"></table>
+  </div>
+</div>
+
+<div id="fs-build" class="fs-layer" ondblclick="exitAll()">
+  <div style="color:#7dd3fc; margin-bottom:8px;">// Press ANY keys on your keyboard to type high-speed distributed architecture code! (ESC to exit)</div>
+  <pre id="codeOut" style="white-space:pre-wrap; overflow:hidden; flex:1; color:#e6edf3;"></pre>
+</div>
+
+<div id="exitHint" class="exit-hint" style="display:none" onclick="exitAll()">ESC / Double-click to exit</div>
+
+<script>
+let timer = null;
+let codePos = 0;
+const FAKE_CODE = `// Core Distributed Consensus & Stream Partition Engine
+export class PartitionScheduler {
+  private readonly shards = new Map<string, ShardReplica>();
+  private epochVector: bigint = 0n;
+
+  async rebalanceCluster(nodes: ClusterNode[], quorumRatio = 0.67): Promise<RebalanceReport> {
+    const startNs = performance.now();
+    const healthy = nodes.filter(n => n.heartbeatLatencyMs < 42 && n.memoryPressure < 0.85);
+    if (healthy.length < Math.ceil(nodes.length * quorumRatio)) {
+      throw new QuorumDegradedError("Insufficient healthy replicas for atomic epoch switch");
+    }
+    for (const [shardId, replica] of this.shards.entries()) {
+      const target = this.selectOptimalHost(healthy, replica.ioWeight);
+      await replica.streamDeltaSnapshot(target.endpoint, { compression: "zstd-fast", verifyCrc: true });
+      this.epochVector += 1n;
+    }
+    return { epoch: this.epochVector, migratedShards: this.shards.size, elapsedMs: performance.now() - startNs };
+  }
+}
+`;
+
+function launch(mode) {
+  exitAll();
+  const el = document.getElementById('fs-' + mode);
+  el.classList.add('active');
+  document.getElementById('exitHint').style.display = 'block';
+  if (document.documentElement.requestFullscreen) {
+    document.documentElement.requestFullscreen().catch(() => {});
+  }
+
+  if (mode === 'update') {
+    let pct = 73;
+    document.getElementById('updPct').textContent = pct;
+    timer = setInterval(() => {
+      if (pct < 98) pct++;
+      document.getElementById('updPct').textContent = pct;
+    }, 11000);
+  } else if (mode === 'terminal') {
+    const log = document.getElementById('termLog');
+    log.textContent = '';
+    let step = 1420, loss = 0.8421;
+    timer = setInterval(() => {
+      step += 12;
+      loss = Math.max(0.0412, loss - (Math.random() * 0.004));
+      const line = `[${new Date().toISOString().slice(11,19)}] Epoch 14/50 | Step ${step} | train_loss=${loss.toFixed(4)} | val_acc=${(94.2 + Math.random()*3.1).toFixed(2)}% | grad_norm=${(0.4+Math.random()*0.3).toFixed(3)} | throughput=${(18400+Math.random()*900).toFixed(0)} tok/s`;
+      log.textContent = (log.textContent + '\n' + line).split('\n').slice(-34).join('\n');
+    }, 320);
+  } else if (mode === 'sheet') {
+    renderSheet();
+    timer = setInterval(renderSheet, 2500);
+  } else if (mode === 'build') {
+    codePos = 0;
+    document.getElementById('codeOut').textContent = FAKE_CODE.slice(0, 120);
+    codePos = 120;
+  }
+}
+
+function renderSheet() {
+  const rows = [
+    ['Dept ID','Business Unit','Q1 Actual','Q2 Actual','Q3 Actual','Q4 Forecast','YoY Delta','EBITDA %']
+  ];
+  const units = ['APAC Enterprise','NA Cloud Direct','EMEA Mid-Market','KR Domestic B2B','Platform Licensing','API Usage Tier','Partner Channel','Managed Services','Security Add-on','Data Connectors','Enterprise SLA','Analytics Suite','Core Subscriptions','Renewal Expansion','Global Support'];
+  for (let i = 0; i < units.length; i++) {
+    const q1 = 120000 + i * 34200;
+    const q2 = Math.round(q1 * (1.04 + (i%4)*0.02));
+    const q3 = Math.round(q2 * (1.03 + Math.random()*0.02));
+    const q4 = Math.round(q3 * (1.06 + Math.random()*0.03));
+    const yoy = '+' + (8.2 + (i%7)*1.4 + Math.random()*0.4).toFixed(1) + '%';
+    const ebitda = (21.4 + (i%5)*3.1).toFixed(1) + '%';
+    rows.push([`BU-${101+i}`, units[i], '$'+q1.toLocaleString(), '$'+q2.toLocaleString(), '$'+q3.toLocaleString(), '$'+q4.toLocaleString(), yoy, ebitda]);
+  }
+  document.getElementById('fakeTable').innerHTML =
+    '<thead><tr>' + rows[0].map(c => `<th>${c}</th>`).join('') + '</tr></thead><tbody>' +
+    rows.slice(1).map(r => '<tr>' + r.map(c => `<td>${c}</td>`).join('') + '</tr>').join('') + '</tbody>';
+}
+
+function exitAll() {
+  if (timer) { clearInterval(timer); timer = null; }
+  document.querySelectorAll('.fs-layer').forEach(l => l.classList.remove('active'));
+  document.getElementById('exitHint').style.display = 'none';
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+}
+
+window.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { exitAll(); return; }
+  if (document.getElementById('fs-build').classList.contains('active')) {
+    e.preventDefault();
+    codePos += 14;
+    if (codePos > FAKE_CODE.length) codePos = 0;
+    const out = document.getElementById('codeOut');
+    out.textContent = (out.textContent + FAKE_CODE.slice(codePos - 14, codePos)).slice(-3200);
+  }
+});
+
+if (window.STORE_LINKS) {
+  document.getElementById('tipLink').href = window.STORE_LINKS.tipJar || window.STORE_LINKS.localSheetGumroad || '../index.html';
+}
+</script>
+</body>
+</html>

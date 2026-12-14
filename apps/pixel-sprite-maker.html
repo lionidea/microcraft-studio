@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>TinySprite — Free Browser Pixel Art &amp; Favicon Maker</title>
+<script src="../links.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; background: #090e1a; color: #f8fafc; min-height: 100vh; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 24px 20px 60px; }
+  .nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; flex-wrap: wrap; gap: 10px; }
+  .nav a { color: #6ee7b7; text-decoration: none; font-weight: 700; font-size: 13.5px; }
+  h1 { font-size: 28px; font-weight: 900; margin-bottom: 6px; }
+  .sub { color: #94a3b8; font-size: 14px; margin-bottom: 20px; }
+  .layout { display: grid; grid-template-columns: 1fr 310px; gap: 20px; align-items: start; }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+  .panel { background: #111827; border: 1px solid #263349; border-radius: 14px; padding: 18px; }
+  .canvas-stage { display: flex; justify-content: center; align-items: center; padding: 14px; background: #0b1120; border-radius: 12px; border: 1px solid #263349; }
+  canvas {
+    image-rendering: pixelated; cursor: crosshair; touch-action: none;
+    background-image: linear-gradient(45deg, #1e293b 25%, transparent 25%), linear-gradient(-45deg, #1e293b 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #1e293b 75%), linear-gradient(-45deg, transparent 75%, #1e293b 75%);
+    background-size: 20px 20px; background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+    border: 2px solid #334155;
+  }
+  .swatch-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin: 10px 0 14px; }
+  .swatch { aspect-ratio: 1; border-radius: 6px; cursor: pointer; border: 2px solid transparent; }
+  .swatch.active { border-color: #fff; transform: scale(1.1); }
+  .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .btn { padding: 8px 12px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #fff; font-weight: 700; font-size: 12.5px; cursor: pointer; text-decoration: none; }
+  .btn.active { border-color: #10b981; background: rgba(16,185,129,0.2); color: #6ee7b7; }
+  .btn-primary { background: #10b981; color: #022c22; border-color: #10b981; }
+  .btn-amber { background: #f59e0b; color: #1c1917; border-color: #f59e0b; }
+  .upsell { margin-top: 16px; padding: 14px; border-radius: 10px; background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.35); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="nav">
+    <a href="../index.html">← MicroCraft Studio Home</a>
+    <span style="font-size:12px; color:#94a3b8;">100% Free Client-Side Pixel Editor • Transparent PNG Export</span>
+  </div>
+  <h1>🎨 TinySprite — Instant 16×16 / 32×32 Pixel Art &amp; Favicon Maker</h1>
+  <p class="sub">Draw RPG icons, game sprites, or website favicons right in your browser. Zero sign-up, instant transparent PNG download.</p>
+
+  <div class="layout">
+    <div class="panel">
+      <div class="btn-row">
+        <button id="t-pen" class="btn active" onclick="setTool('pen')">✏️ Draw</button>
+        <button id="t-erase" class="btn" onclick="setTool('erase')">🧹 Eraser</button>
+        <button id="t-fill" class="btn" onclick="setTool('fill')">🪣 Bucket Fill</button>
+        <button id="t-mirror" class="btn" onclick="toggleMirror()">🪞 Mirror X: OFF</button>
+        <button class="btn" onclick="undo()">↩️ Undo</button>
+        <button class="btn" onclick="clearGrid()">🗑 Clear</button>
+        <select id="gridSel" class="btn" onchange="changeSize(parseInt(this.value,10))">
+          <option value="16" selected>16 × 16 Grid</option>
+          <option value="32">32 × 32 Grid</option>
+        </select>
+      </div>
+      <div class="canvas-stage">
+        <canvas id="cv" width="448" height="448"></canvas>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 style="font-size:15px; margin-bottom:6px;">🎨 16-Bit Retro Palette</h2>
+      <div id="swatches" class="swatch-grid"></div>
+      <div style="display:flex; align-items:center; gap:8px; margin-bottom:14px;">
+        <label style="font-size:12.5px; color:#94a3b8;">Custom Color:</label>
+        <input type="color" id="customColor" value="#ef4444" onchange="pickColor(this.value)" />
+      </div>
+
+      <h2 style="font-size:15px; margin-bottom:8px;">📥 Export Transparent PNG</h2>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="exportPng(1)">1× Raw PNG</button>
+        <button class="btn btn-primary" onclick="exportPng(4)">4× HD PNG</button>
+        <button class="btn btn-primary" onclick="exportPng(16)">16× Large PNG</button>
+      </div>
+
+      <div class="upsell">
+        <strong style="color:#fcd34d;">⚡ Need 128 Ready-Made Pro RPG Sprites?</strong>
+        <p style="color:#e2e8f0; margin:6px 0 10px; line-height:1.5;">Skip hours of drawing! Grab our commercial <strong>Cozy Alchemy (64 Icons)</strong> &amp; <strong>Dark Dungeon Arsenal (64 Weapons/Monsters)</strong> packs.</p>
+        <a class="btn btn-amber" style="display:block; text-align:center;" href="../index.html#showcase">View 128 Pro RPG Sprites →</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const PALETTE = [
+  '#1a1c2c','#5d275d','#b13e53','#ef7d57','#ffcd75','#a7f070','#38b764','#257179',
+  '#29366f','#3b5dc9','#41a6f6','#73eff7','#f4f4f4','#94b0c2','#566c86','#333c57'
+];
+let size = 16, pixels = [], history = [], tool = 'pen', color = '#ef7d57', mirror = false, drawing = false;
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+
+function initSwatches() {
+  const box = document.getElementById('swatches');
+  box.innerHTML = PALETTE.map(c => `<div class="swatch ${c===color?'active':''}" style="background:${c}" onclick="pickColor('${c}')"></div>`).join('');
+}
+function pickColor(c) {
+  color = c;
+  document.getElementById('customColor').value = c;
+  document.querySelectorAll('.swatch').forEach(el => el.classList.toggle('active', el.style.backgroundColor && rgbToHex(el.style.backgroundColor) === c.toLowerCase()));
+  if (tool === 'erase') setTool('pen');
+}
+function rgbToHex(rgb) {
+  const m = rgb.match(/\d+/g);
+  return m ? '#' + m.slice(0,3).map(x => parseInt(x,10).toString(16).padStart(2,'0')).join('') : '';
+}
+function setTool(t) {
+  tool = t;
+  ['pen','erase','fill'].forEach(k => document.getElementById('t-'+k).classList.toggle('active', k===t));
+}
+function toggleMirror() {
+  mirror = !mirror;
+  const b = document.getElementById('t-mirror');
+  b.textContent = `🪞 Mirror X: ${mirror ? 'ON' : 'OFF'}`;
+  b.classList.toggle('active', mirror);
+}
+function changeSize(s) {
+  size = s;
+  pixels = Array(size * size).fill(null);
+  history = [];
+  render();
+}
+function pushHistory() {
+  history.push(pixels.slice());
+  if (history.length > 30) history.shift();
+}
+function undo() {
+  if (history.length) { pixels = history.pop(); render(); }
+}
+function clearGrid() {
+  pushHistory();
+  pixels = Array(size * size).fill(null);
+  render();
+}
+function render() {
+  const cell = cv.width / size;
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const col = pixels[y * size + x];
+      if (col) { ctx.fillStyle = col; ctx.fillRect(x * cell, y * cell, cell, cell); }
+    }
+  }
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.lineWidth = 1;
+  for (let i = 1; i < size; i++) {
+    ctx.beginPath(); ctx.moveTo(i * cell, 0); ctx.lineTo(i * cell, cv.height); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, i * cell); ctx.lineTo(cv.width, i * cell); ctx.stroke();
+  }
+}
+function paintAt(x, y) {
+  if (x < 0 || y < 0 || x >= size || y >= size) return;
+  if (tool === 'fill') {
+    const target = pixels[y * size + x];
+    if (target === color) return;
+    const stack = [[x, y]];
+    while (stack.length) {
+      const [cx, cy] = stack.pop();
+      if (cx < 0 || cy < 0 || cx >= size || cy >= size) continue;
+      if (pixels[cy * size + cx] !== target) continue;
+      pixels[cy * size + cx] = color;
+      stack.push([cx+1,cy],[cx-1,cy],[cx,cy+1],[cx,cy-1]);
+    }
+  } else {
+    const val = tool === 'erase' ? null : color;
+    pixels[y * size + x] = val;
+    if (mirror) pixels[y * size + (size - 1 - x)] = val;
+  }
+  render();
+}
+function getCell(ev) {
+  const rect = cv.getBoundingClientRect();
+  const cx = (ev.touches ? ev.touches[0].clientX : ev.clientX) - rect.left;
+  const cy = (ev.touches ? ev.touches[0].clientY : ev.clientY) - rect.top;
+  return [Math.floor((cx / rect.width) * size), Math.floor((cy / rect.height) * size)];
+}
+cv.addEventListener('mousedown', e => { pushHistory(); drawing = true; paintAt(...getCell(e)); });
+cv.addEventListener('mousemove', e => { if (drawing && tool !== 'fill') paintAt(...getCell(e)); });
+window.addEventListener('mouseup', () => { drawing = false; });
+cv.addEventListener('touchstart', e => { e.preventDefault(); pushHistory(); drawing = true; paintAt(...getCell(e)); }, { passive: false });
+cv.addEventListener('touchmove', e => { e.preventDefault(); if (drawing && tool !== 'fill') paintAt(...getCell(e)); }, { passive: false });
+window.addEventListener('touchend', () => { drawing = false; });
+
+function exportPng(scale) {
+  const out = document.createElement('canvas');
+  out.width = size * scale; out.height = size * scale;
+  const octx = out.getContext('2d');
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const col = pixels[y * size + x];
+      if (col) { octx.fillStyle = col; octx.fillRect(x * scale, y * scale, scale, scale); }
+    }
+  }
+  const a = document.createElement('a');
+  a.download = `tinysprite_${size}x${size}_${scale}x.png`;
+  a.href = out.toDataURL('image/png');
+  a.click();
+}
+
+// Draw a cute default starter heart so canvas isn't blank!
+initSwatches();
+changeSize(16);
+const heart = [[5,4],[6,4],[9,4],[10,4],[4,5],[5,5],[6,5],[7,5],[8,5],[9,5],[10,5],[11,5],[4,6],[5,6],[6,6],[7,6],[8,6],[9,6],[10,6],[11,6],[4,7],[5,7],[6,7],[7,7],[8,7],[9,7],[10,7],[11,7],[5,8],[6,8],[7,8],[8,8],[9,8],[10,8],[6,9],[7,9],[8,9],[9,9],[7,10],[8,10]];
+heart.forEach(([x,y]) => pixels[y*16+x] = '#ef7d57');
+pixels[5*16+5] = '#ffcd75';
+render();
+</script>
+</body>
+</html>
